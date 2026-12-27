@@ -3,55 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Тест скрипту</title>
+  <title>Квітка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body {
+    * {
       margin: 0;
-      padding: 24px;
-      font-family: system-ui, sans-serif;
-      background: var(--tg-theme-bg-color, #181818);
-      color: var(--tg-theme-text-color, #ffffff);
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      box-sizing: border-box;
-      text-align: center;
-      gap: 16px;
+      background: var(--tg-theme-bg-color, #121218);
     }
-    button {
-      padding: 12px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 10px;
-      background: var(--tg-theme-button-color, #2ea6ff);
-      color: var(--tg-theme-button-text-color, #ffffff);
-      cursor: pointer;
+
+    .flower {
+      width: min(70vw, 70vh);
+      height: min(70vw, 70vh);
+      animation: spin 10s linear infinite;
+      filter: drop-shadow(0 0 24px rgba(255, 105, 180, 0.35));
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
     }
   </style>
 </head>
 <body>
-  <h2 id="title">Запуск...</h2>
-  <p id="info"></p>
-  <button id="closeBtn">Закрити</button>
+  <svg class="flower" viewBox="-120 -120 240 240" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="petalOuter" cx="50%" cy="25%" r="75%">
+        <stop offset="0%" stop-color="#ffb6d9" />
+        <stop offset="55%" stop-color="#ff5ea8" />
+        <stop offset="100%" stop-color="#c2185b" />
+      </radialGradient>
+      <radialGradient id="petalInner" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fff0f6" />
+        <stop offset="60%" stop-color="#ff85c0" />
+        <stop offset="100%" stop-color="#e91e63" />
+      </radialGradient>
+      <radialGradient id="centerGlow" cx="40%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fff59d" />
+        <stop offset="55%" stop-color="#ffca28" />
+        <stop offset="100%" stop-color="#f57c00" />
+      </radialGradient>
+    </defs>
+
+    <!-- Зовнішні пелюстки -->
+    <g id="outer"></g>
+    <!-- Внутрішні пелюстки -->
+    <g id="inner"></g>
+    <!-- Серединка -->
+    <circle cx="0" cy="0" r="22" fill="url(#centerGlow)" />
+  </svg>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    const user = tg.initDataUnsafe?.user;
-    const name = user ? user.first_name : "гість";
-    const now = new Date().toLocaleTimeString("uk-UA");
+    const ns = "http://www.w3.org/2000/svg";
+    const outer = document.getElementById("outer");
+    const inner = document.getElementById("inner");
 
-    document.getElementById("title").innerText = `Скрипт спрацював!`;
-    document.getElementById("info").innerText = `Привіт, ${name}. Час запуску: ${now}`;
+    function addPetal(parent, angle, rx, ry, cy, fill) {
+      const petal = document.createElementNS(ns, "ellipse");
+      petal.setAttribute("cx", "0");
+      petal.setAttribute("cy", cy);
+      petal.setAttribute("rx", rx);
+      petal.setAttribute("ry", ry);
+      petal.setAttribute("fill", fill);
+      petal.setAttribute("transform", `rotate(${angle})`);
+      parent.appendChild(petal);
+    }
 
-    document.getElementById("closeBtn").addEventListener("click", () => {
-      tg.close();
-    });
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const angle = (360 / count) * i;
+      addPetal(outer, angle, 24, 52, -52, "url(#petalOuter)");
+      addPetal(inner, angle + 22.5, 16, 36, -38, "url(#petalInner)");
+    }
   </script>
 </body>
 </html>
