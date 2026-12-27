@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест скрипту</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      background: var(--tg-theme-bg-color, #181818);
+      color: var(--tg-theme-text-color, #ffffff);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+      text-align: center;
+      gap: 16px;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--tg-theme-button-color, #2ea6ff);
+      color: var(--tg-theme-button-text-color, #ffffff);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2 id="title">Запуск...</h2>
+  <p id="info"></p>
+  <button id="closeBtn">Закрити</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    const name = user ? user.first_name : "гість";
+    const now = new Date().toLocaleTimeString("uk-UA");
+
+    document.getElementById("title").innerText = `Скрипт спрацював!`;
+    document.getElementById("info").innerText = `Привіт, ${name}. Час запуску: ${now}`;
+
+    document.getElementById("closeBtn").addEventListener("click", () => {
+      tg.close();
+    });
+  </script>
+</body>
+</html>
