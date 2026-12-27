@@ -17,7 +17,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #060206;
+      background: #14080e;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: #eef2f7;
     }
@@ -29,6 +29,7 @@
       width: 100vw;
       height: 100vh;
       z-index: 1;
+      touch-action: manipulation;
     }
 
     .hud {
@@ -55,7 +56,7 @@
       padding: 8px 13px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(16, 12, 18, 0.72);
+      background: rgba(14, 14, 22, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #eef2f7;
@@ -81,19 +82,21 @@
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 215px;
+      width: 244px;
       padding: 8px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(14, 12, 18, 0.88);
+      background: rgba(12, 12, 20, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
       opacity: 0;
       transform: translateY(-6px) scale(0.97);
       transform-origin: top left;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
     }
 
     .menu-panel.open {
@@ -103,12 +106,12 @@
     }
 
     .menu-title {
-      padding: 6px 10px 8px;
+      padding: 6px 10px 7px;
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: rgba(225, 215, 228, 0.55);
+      color: rgba(220, 224, 236, 0.55);
     }
 
     .menu-list {
@@ -123,7 +126,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 11px;
+      padding: 9px 11px;
       border: 1px solid transparent;
       border-radius: 10px;
       background: transparent;
@@ -143,6 +146,16 @@
       border-color: rgba(255, 82, 114, 0.42);
     }
 
+    .menu-item.active[data-id="mace"] {
+      background: rgba(92, 198, 255, 0.16);
+      border-color: rgba(110, 210, 255, 0.46);
+    }
+
+    .menu-item.active[data-id="antigravity"] {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+
     .menu-item.active[data-id="block"] {
       background: rgba(108, 220, 96, 0.14);
       border-color: rgba(132, 240, 112, 0.38);
@@ -155,14 +168,14 @@
     }
 
     .item-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       line-height: 1.2;
     }
 
     .item-sub {
       font-size: 11px;
-      color: rgba(220, 218, 232, 0.56);
+      color: rgba(220, 222, 234, 0.56);
     }
 
     .item-dot {
@@ -178,9 +191,117 @@
       box-shadow: 0 0 8px rgba(255, 77, 109, 0.9);
     }
 
+    .menu-item.active[data-id="mace"] .item-dot {
+      background: #7ad8ff;
+      box-shadow: 0 0 8px rgba(122, 216, 255, 0.95);
+    }
+
+    .menu-item.active[data-id="antigravity"] .item-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+    }
+
     .menu-item.active[data-id="block"] .item-dot {
       background: #84f070;
       box-shadow: 0 0 8px rgba(132, 240, 112, 0.85);
+    }
+
+    /* Подменю вариаций цветка */
+    .var-box {
+      padding: 6px 2px 2px;
+      display: none;
+    }
+
+    .var-box.open {
+      display: block;
+    }
+
+    .var-label {
+      padding: 2px 8px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: rgba(235, 200, 214, 0.55);
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .var-btn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.04);
+      color: #dde3ee;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .var-btn:active {
+      transform: scale(0.96);
+    }
+
+    .var-btn.active[data-var="rose_bloom"],
+    .var-btn.active[data-var="rose_stem"] {
+      background: rgba(255, 56, 92, 0.22);
+      border-color: rgba(255, 110, 136, 0.55);
+      color: #ffe3e9;
+    }
+
+    .var-btn.active[data-var="sakura"] {
+      background: rgba(255, 112, 180, 0.22);
+      border-color: rgba(255, 162, 210, 0.55);
+      color: #fff0f7;
+    }
+
+    .var-btn.active[data-var="lotus"] {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(110, 216, 255, 0.55);
+      color: #e4f8ff;
+    }
+
+    .menu-sep {
+      height: 1px;
+      margin: 8px 6px 6px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #e6ebf2;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .toggle-btn:active {
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .toggle-val {
+      font-family: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #38bdf8;
+    }
+
+    .toggle-val.capped {
+      color: rgba(220, 224, 236, 0.65);
     }
 
     .fps-badge {
@@ -188,7 +309,7 @@
       padding: 7px 11px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(16, 12, 18, 0.72);
+      background: rgba(14, 14, 22, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       font-family: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
@@ -197,7 +318,7 @@
       letter-spacing: 0.4px;
       color: #84f070;
       user-select: none;
-      min-width: 70px;
+      min-width: 78px;
       text-align: center;
     }
 
@@ -222,6 +343,17 @@
       <div class="menu-panel" id="menuPanel">
         <div class="menu-title">Выбор сцены</div>
         <div class="menu-list" id="menuList"></div>
+
+        <div class="var-box" id="flowerVarBox">
+          <div class="var-label">Вариант цветка</div>
+          <div class="var-grid" id="flowerVarGrid"></div>
+        </div>
+
+        <div class="menu-sep"></div>
+        <button class="toggle-btn" id="fpsToggle" type="button">
+          <span>Лимит FPS</span>
+          <span class="toggle-val" id="fpsToggleVal">Выкл</span>
+        </button>
       </div>
     </div>
 
@@ -236,11 +368,22 @@
     }
 
     const SCENES = [
-      { id: "flower", name: "Красный цветок", sub: "3D из символов" },
-      { id: "block",  name: "Блок Minecraft", sub: "3D из символов" }
+      { id: "flower",      name: "Цветы",            sub: "4 вариации из символов" },
+      { id: "mace",        name: "Булава Minecraft", sub: "3D и удар ветра" },
+      { id: "antigravity", name: "Antigravity",      sub: "Значок из символов" },
+      { id: "block",       name: "Блок Minecraft",   sub: "3D из символов" }
+    ];
+
+    const FLOWER_VARS = [
+      { id: "rose_bloom", name: "Роза (фото)" },
+      { id: "rose_stem",  name: "Роза (стебель)" },
+      { id: "sakura",     name: "Сакура" },
+      { id: "lotus",      name: "Лотос" }
     ];
 
     let activeScene = "flower";
+    let activeFlowerVar = "rose_bloom";
+    let fpsUncapped = true;
 
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -248,6 +391,10 @@
     const menuBtn = document.getElementById("menuBtn");
     const menuPanel = document.getElementById("menuPanel");
     const menuList = document.getElementById("menuList");
+    const flowerVarBox = document.getElementById("flowerVarBox");
+    const flowerVarGrid = document.getElementById("flowerVarGrid");
+    const fpsToggle = document.getElementById("fpsToggle");
+    const fpsToggleVal = document.getElementById("fpsToggleVal");
     const fpsBadge = document.getElementById("fpsBadge");
 
     const FONT_STACK = 'ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
@@ -268,8 +415,20 @@
       return out;
     }
 
-    function applyThemeForScene(id) {
-      const bg = id === "flower" ? "#060206" : "#07090e";
+    function applyThemeForScene() {
+      let bg = "#14080e";
+      if (activeScene === "flower") {
+        if (activeFlowerVar === "rose_bloom") bg = "#14080e";
+        else if (activeFlowerVar === "rose_stem") bg = "#060206";
+        else if (activeFlowerVar === "sakura") bg = "#120610";
+        else if (activeFlowerVar === "lotus") bg = "#030816";
+      } else if (activeScene === "mace") {
+        bg = "#060b14";
+      } else if (activeScene === "antigravity") {
+        bg = "#05070e";
+      } else {
+        bg = "#07090e";
+      }
       document.body.style.background = bg;
       try {
         tg?.setHeaderColor?.(bg);
@@ -313,17 +472,42 @@
 
         btn.addEventListener("click", () => {
           selectScene(item.id);
-          setMenuOpen(false);
+          if (item.id !== "flower") setMenuOpen(false);
         });
 
         menuList.appendChild(btn);
+      }
+
+      flowerVarBox.classList.toggle("open", activeScene === "flower");
+      flowerVarGrid.innerHTML = "";
+      for (const v of FLOWER_VARS) {
+        const vb = document.createElement("button");
+        vb.type = "button";
+        vb.dataset.var = v.id;
+        vb.className = "var-btn" + (v.id === activeFlowerVar ? " active" : "");
+        vb.textContent = v.name;
+        vb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          activeFlowerVar = v.id;
+          if (v.id !== "rose_stem") bloomElapsed = 0.0;
+          applyThemeForScene();
+          renderMenu();
+          setMenuOpen(false);
+        });
+        flowerVarGrid.appendChild(vb);
       }
     }
 
     function selectScene(id) {
       activeScene = id;
-      applyThemeForScene(id);
+      if (id === "mace") maceCycle = 0.0;
+      applyThemeForScene();
       renderMenu();
+    }
+
+    function updateFpsToggleUI() {
+      fpsToggleVal.textContent = fpsUncapped ? "Выкл" : "VSync";
+      fpsToggleVal.classList.toggle("capped", !fpsUncapped);
     }
 
     menuBtn.addEventListener("click", (e) => {
@@ -331,17 +515,188 @@
       setMenuOpen(!menuPanel.classList.contains("open"));
     });
 
+    fpsToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fpsUncapped = !fpsUncapped;
+      updateFpsToggleUI();
+      fpsFrames = 0;
+      fpsLastTs = performance.now();
+      scheduleRestart();
+    });
+
     document.addEventListener("click", (e) => {
       if (!menuWrap.contains(e.target)) setMenuOpen(false);
     });
 
-    applyThemeForScene(activeScene);
+    // Тап по экрану: повторное раскрытие цветка или мгновенный удар булавы
+    canvas.addEventListener("pointerdown", () => {
+      if (activeScene === "flower" && activeFlowerVar !== "rose_stem") {
+        bloomElapsed = 0.0;
+      } else if (activeScene === "mace") {
+        triggerMaceSmash();
+      }
+    });
+
+    applyThemeForScene();
     renderMenu();
+    updateFpsToggleUI();
 
     // =========================================================================
-    // Сцена 1: 3D Червона квітка (троянда) із символів зі світінням у темряві
+    // Палитры и атласы символов для быстрых светящихся цветов (bloom.py стиль)
     // =========================================================================
-    const FLOWER_CHARS = ":-+=*#%@";
+    const BLOOM_CHARS = ":-=+*#%@";
+
+    const ROSE_BLOOM_PETAL_RAMP = makeRamp([
+      [42, 4, 14],
+      [92, 9, 24],
+      [158, 18, 38],
+      [212, 34, 56],
+      [238, 76, 94],
+      [252, 160, 174],
+      [255, 228, 232]
+    ], 22);
+    const GOLD_STAMEN_RAMP = makeRamp([
+      [175, 92, 16],
+      [236, 158, 34],
+      [255, 218, 92],
+      [255, 245, 186]
+    ], 8);
+    const ROSE_BLOOM_PALETTE = ROSE_BLOOM_PETAL_RAMP.concat(GOLD_STAMEN_RAMP);
+
+    const SAKURA_PETAL_RAMP = makeRamp([
+      [62, 12, 36],
+      [146, 36, 86],
+      [224, 92, 152],
+      [252, 166, 208],
+      [255, 226, 242],
+      [255, 248, 252]
+    ], 22);
+    const SAKURA_PALETTE = SAKURA_PETAL_RAMP.concat(GOLD_STAMEN_RAMP);
+
+    const LOTUS_PETAL_RAMP = makeRamp([
+      [10, 18, 64],
+      [28, 56, 158],
+      [34, 134, 224],
+      [68, 208, 252],
+      [176, 238, 255],
+      [238, 250, 255]
+    ], 22);
+    const LOTUS_PALETTE = LOTUS_PETAL_RAMP.concat(GOLD_STAMEN_RAMP);
+
+    function createGlyphAtlas(palette, tileW, tileH, fontPx) {
+      const aCanvas = document.createElement("canvas");
+      aCanvas.width = BLOOM_CHARS.length * tileW;
+      aCanvas.height = palette.length * tileH;
+      const aCtx = aCanvas.getContext("2d");
+      aCtx.font = `700 ${fontPx}px ${FONT_STACK}`;
+      aCtx.textAlign = "center";
+      aCtx.textBaseline = "middle";
+
+      for (let ip = 0; ip < palette.length; ip++) {
+        aCtx.fillStyle = palette[ip];
+        const py = ip * tileH + tileH * 0.52;
+        for (let ic = 0; ic < BLOOM_CHARS.length; ic++) {
+          aCtx.fillText(BLOOM_CHARS[ic], ic * tileW + tileW * 0.5, py);
+        }
+      }
+      return aCanvas;
+    }
+
+    // Конфигурации слоёв для 3 раскрывающихся цветов
+    const ROSE_LAYERS = [
+      { k: 5, rBase: 0.085, len: 0.34, width: 0.90, tiltC: 0.16, tiltO: 0.44, curl: 0.15, yOff: 0.02, phase: 0.00 },
+      { k: 5, rBase: 0.120, len: 0.46, width: 0.86, tiltC: 0.24, tiltO: 0.62, curl: 0.20, yOff: 0.05, phase: 0.62 },
+      { k: 6, rBase: 0.155, len: 0.58, width: 0.80, tiltC: 0.30, tiltO: 0.80, curl: 0.24, yOff: 0.08, phase: 0.28 },
+      { k: 7, rBase: 0.190, len: 0.69, width: 0.74, tiltC: 0.36, tiltO: 0.98, curl: 0.28, yOff: 0.11, phase: 0.74 },
+      { k: 8, rBase: 0.220, len: 0.79, width: 0.69, tiltC: 0.42, tiltO: 1.16, curl: 0.30, yOff: 0.14, phase: 0.38 },
+      { k: 9, rBase: 0.245, len: 0.88, width: 0.64, tiltC: 0.48, tiltO: 1.33, curl: 0.31, yOff: 0.17, phase: 0.10 }
+    ];
+
+    const SAKURA_LAYERS = [
+      { k: 5, rBase: 0.11, len: 0.68, width: 0.58, tiltC: 0.34, tiltO: 1.10, curl: 0.14, yOff: 0.02, phase: 0.628 },
+      { k: 5, rBase: 0.14, len: 0.90, width: 0.63, tiltC: 0.48, tiltO: 1.36, curl: 0.12, yOff: 0.06, phase: 0.00 }
+    ];
+
+    const LOTUS_LAYERS = [
+      { k: 6, rBase: 0.14, len: 0.50, width: 0.42, tiltC: 0.18, tiltO: 0.56, curl: 0.09, yOff: 0.02, phase: 0.00 },
+      { k: 7, rBase: 0.17, len: 0.66, width: 0.44, tiltC: 0.26, tiltO: 0.80, curl: 0.10, yOff: 0.05, phase: 0.45 },
+      { k: 8, rBase: 0.20, len: 0.81, width: 0.43, tiltC: 0.35, tiltO: 1.06, curl: 0.12, yOff: 0.09, phase: 0.22 },
+      { k: 9, rBase: 0.22, len: 0.94, width: 0.42, tiltC: 0.45, tiltO: 1.32, curl: 0.13, yOff: 0.13, phase: 0.68 }
+    ];
+
+    // Предварительно вычисленные таблицы тычинок для каждого цветка
+    function buildStamens(count, rMin, rMax, yTop, ySpread, goldenRing) {
+      const arr = [];
+      const ga = 2.399963229728653;
+      for (let i = 0; i < count; i++) {
+        const f = i / Math.max(1, count - 1);
+        const ang = goldenRing ? (i * Math.PI * 2) / count : i * ga;
+        const r = goldenRing
+          ? rMin + (rMax - rMin) * ((i % 3) * 0.42)
+          : rMin + (rMax - rMin) * Math.sqrt(f);
+        arr.push({
+          x: Math.cos(ang) * r,
+          y: yTop + ((i * 37) % 10) * 0.01 * ySpread,
+          z: Math.sin(ang) * r,
+          glow: 0.45 + ((i * 19) % 10) * 0.055
+        });
+      }
+      return arr;
+    }
+
+    const ROSE_STAMENS = buildStamens(42, 0.008, 0.068, -0.15, 0.6, false);
+    const SAKURA_STAMENS = buildStamens(52, 0.14, 0.30, -0.16, 1.0, true);
+    const LOTUS_STAMENS = buildStamens(68, 0.012, 0.145, -0.14, 0.7, false);
+
+    // Сетка координат (u, v) для лепестка (без Math.pow внутри кадра)
+    const P_UN = 17, P_VN = 15;
+    const P_COUNT = P_UN * P_VN;
+    const puU = new Float32Array(P_UN);
+    const puPow082 = new Float32Array(P_UN);
+    const puCurl = new Float32Array(P_UN);
+    const puEdge = new Float32Array(P_UN);
+    const puW_Rose = new Float32Array(P_UN);
+    const puW_Lotus = new Float32Array(P_UN);
+    const puW_Sakura = new Float32Array(P_UN);
+
+    const pvV = new Float32Array(P_VN);
+    const pvCup = new Float32Array(P_VN);
+    const pvNotch = new Float32Array(P_VN);
+
+    for (let iu = 0; iu < P_UN; iu++) {
+      const u = 0.03 + 0.96 * (iu / (P_UN - 1));
+      puU[iu] = u;
+      puPow082[iu] = Math.pow(u, 0.82);
+      const tCurl = Math.max(0, (u - 0.56) / 0.44);
+      puCurl[iu] = tCurl * tCurl * (0.45 + 0.55 * tCurl);
+      const tEdge = Math.max(0, (u - 0.66) / 0.34);
+      puEdge[iu] = tEdge * tEdge;
+      puW_Rose[iu] = Math.pow(Math.max(0.01, Math.sin(Math.pow(u, 0.62) * Math.PI * 0.94)), 0.52);
+      puW_Lotus[iu] = Math.pow(Math.max(0, Math.sin(Math.pow(u, 0.68) * Math.PI)), 0.72) * (1 - 0.22 * u);
+      puW_Sakura[iu] = Math.pow(Math.max(0.02, Math.sin(Math.pow(u, 0.58) * Math.PI * 0.96)), 0.46);
+    }
+
+    for (let iv = 0; iv < P_VN; iv++) {
+      const v = -1 + (2 * iv) / (P_VN - 1);
+      pvV[iv] = v;
+      pvCup[iv] = 1 - v * v;
+      pvNotch[iv] = Math.exp(-v * v * 15.0);
+    }
+
+    const tmpPX = new Float32Array(P_COUNT);
+    const tmpPY = new Float32Array(P_COUNT);
+    const tmpPZ = new Float32Array(P_COUNT);
+
+    function easeOutCubic(x) {
+      const t = x < 0 ? 0 : x > 1 ? 1 : x;
+      const inv = 1 - t;
+      return 1 - inv * inv * inv;
+    }
+
+    // =========================================================================
+    // Классическая 3D Роза на стебле (сохранена полностью)
+    // =========================================================================
+    const FLOWER_STEM_CHARS = ":-+=*#%@";
     const FLOWER_RED_RAMP = makeRamp([
       [58, 4, 16],
       [136, 10, 32],
@@ -349,15 +704,13 @@
       [255, 68, 92],
       [255, 166, 180]
     ], 16);
-
     const FLOWER_GREEN_RAMP = makeRamp([
       [14, 48, 22],
       [34, 110, 46],
       [72, 182, 74],
       [152, 236, 136]
     ], 16);
-
-    const FLOWER_PALETTE = FLOWER_RED_RAMP.concat(FLOWER_GREEN_RAMP);
+    const FLOWER_STEM_PALETTE = FLOWER_RED_RAMP.concat(FLOWER_GREEN_RAMP);
 
     function stemCenter(t) {
       return [
@@ -375,15 +728,9 @@
 
       function pushPoint(p, n, aoVal, rimVal, mType) {
         const nl = Math.hypot(n[0], n[1], n[2]) || 1;
-        px.push(p[0]);
-        py.push(p[1] - Y_SHIFT);
-        pz.push(p[2]);
-        nx.push(n[0] / nl);
-        ny.push(n[1] / nl);
-        nz.push(n[2] / nl);
-        ao.push(aoVal);
-        rim.push(rimVal);
-        mat.push(mType);
+        px.push(p[0]); py.push(p[1] - Y_SHIFT); pz.push(p[2]);
+        nx.push(n[0] / nl); ny.push(n[1] / nl); nz.push(n[2] / nl);
+        ao.push(aoVal); rim.push(rimVal); mat.push(mType);
       }
 
       function addSurface(evalFn, uSteps, vSteps, uMin, uMax, vMin, vMax, aoFn, rimFn, mType, fallbackN) {
@@ -395,31 +742,25 @@
             const p = evalFn(u, v);
             const pu = evalFn(Math.min(uMax, u + eps), v);
             const pv = evalFn(u, Math.min(vMax, v + eps));
-
             const ux = pu[0] - p[0], uy = pu[1] - p[1], uz = pu[2] - p[2];
             const vx = pv[0] - p[0], vy = pv[1] - p[1], vz = pv[2] - p[2];
-
             let cnx = uy * vz - uz * vy;
             let cny = uz * vx - ux * vz;
             let cnz = ux * vy - uy * vx;
-
             if (Math.hypot(cnx, cny, cnz) < 1e-6) {
               const fb = fallbackN ? fallbackN(u, v) : [0, -1, 0];
               cnx = fb[0]; cny = fb[1]; cnz = fb[2];
             }
-
             pushPoint(p, [cnx, cny, cnz], aoFn(u, v), rimFn(u, v), mType);
           }
         }
       }
 
-      // 1. Щільний внутрішній бутон
       addSurface(
         (u, v) => {
           const ang = v * Math.PI * 2;
           const r = 0.02 + Math.sin(u * Math.PI * 0.72) * 0.11;
-          const y = 0.02 - u * 0.42;
-          return [r * Math.cos(ang), y, r * Math.sin(ang)];
+          return [r * Math.cos(ang), 0.02 - u * 0.42, r * Math.sin(ang)];
         },
         10, 12, 0.02, 0.98, 0, 1,
         (u) => 0.24 + u * 0.56,
@@ -428,10 +769,8 @@
         (u, v) => [Math.cos(v * Math.PI * 2), -0.4, Math.sin(v * Math.PI * 2)]
       );
 
-      // 2. 18 багатошарових пелюсток по золотому куту
       const NUM_PETALS = 18;
       const GOLDEN_ANGLE = 2.399963229728653;
-
       for (let k = 0; k < NUM_PETALS; k++) {
         const m = k / (NUM_PETALS - 1);
         const baseAngle = k * GOLDEN_ANGLE;
@@ -446,15 +785,12 @@
             const tu = Math.pow(Math.max(u, 0.0001), 0.72);
             const wProfile = Math.pow(Math.max(0, Math.sin(tu * Math.PI)), 0.56);
             const theta = baseAngle + v * spanBase * wProfile;
-
             const uPow = Math.pow(u, 0.84);
             const tipCurl = (0.10 + 0.19 * m) * Math.pow(u, 2.7) * (1 - 0.42 * v * v);
             const ruffle = 0.022 * Math.sin(v * Math.PI * 1.5) * u * u;
             const r = rBase + Math.sin(flare) * len * uPow + tipCurl + ruffle;
-
             const droop = (0.04 + 0.17 * m) * Math.pow(u, 2.9) * (1 - 0.38 * v * v);
             const y = yBase - Math.cos(flare) * len * Math.pow(u, 0.82) + droop;
-
             return [r * Math.cos(theta), y, r * Math.sin(theta)];
           },
           20, 22, 0.04, 0.99, -0.95, 0.95,
@@ -468,13 +804,11 @@
         );
       }
 
-      // 3. Зелена чашечка (під бутоном)
       addSurface(
         (u, v) => {
           const ang = v * Math.PI * 2;
           const r = 0.055 + Math.pow(1 - u, 0.65) * 0.165;
-          const y = 0.15 + u * 0.21;
-          return [r * Math.cos(ang), y, r * Math.sin(ang)];
+          return [r * Math.cos(ang), 0.15 + u * 0.21, r * Math.sin(ang)];
         },
         8, 16, 0, 1, 0, 1,
         (u) => 0.65 + (1 - u) * 0.25,
@@ -483,12 +817,10 @@
         (u, v) => [Math.cos(v * Math.PI * 2), 0.35, Math.sin(v * Math.PI * 2)]
       );
 
-      // 4. 5 зелених чашолистків
       for (let s = 0; s < 5; s++) {
         const sAng = (s * Math.PI * 2) / 5 + 0.3;
         const dx = Math.cos(sAng), dz = Math.sin(sAng);
         const sxPerp = -dz, szPerp = dx;
-
         addSurface(
           (u, v) => {
             const w = 0.11 * (1 - u) * (0.35 + 0.65 * Math.sin(Math.min(1, u * 1.4) * Math.PI));
@@ -504,7 +836,6 @@
         );
       }
 
-      // 5. Вигнуте стебло
       addSurface(
         (u, v) => {
           const [cx, cy, cz] = stemCenter(u);
@@ -519,12 +850,10 @@
         (u, v) => [Math.cos(v * Math.PI * 2), 0, Math.sin(v * Math.PI * 2)]
       );
 
-      // 6. Два листки
       function addLeaf(tAttach, angle, length, maxWidth, droop) {
         const [ox, oy, oz] = stemCenter(tAttach);
         const dx = Math.cos(angle), dz = Math.sin(angle);
         const lxPerp = -dz, lzPerp = dx;
-
         addSurface(
           (u, v) => {
             const w = maxWidth * Math.sin(Math.pow(Math.max(u, 0.0001), 0.72) * Math.PI);
@@ -547,79 +876,299 @@
 
       return {
         count: px.length,
-        px: Float32Array.from(px),
-        py: Float32Array.from(py),
-        pz: Float32Array.from(pz),
-        nx: Float32Array.from(nx),
-        ny: Float32Array.from(ny),
-        nz: Float32Array.from(nz),
-        ao: Float32Array.from(ao),
-        rim: Float32Array.from(rim),
-        mat: Uint8Array.from(mat)
+        px: Float32Array.from(px), py: Float32Array.from(py), pz: Float32Array.from(pz),
+        nx: Float32Array.from(nx), ny: Float32Array.from(ny), nz: Float32Array.from(nz),
+        ao: Float32Array.from(ao), rim: Float32Array.from(rim), mat: Uint8Array.from(mat)
       };
     })();
 
-    // === Кеші фонів і адаптивні буфери ===
-    const blockBgCanvas = document.createElement("canvas");
-    const blockBgCtx = blockBgCanvas.getContext("2d", { alpha: false });
-    const flowerBgCanvas = document.createElement("canvas");
-    const flowerBgCtx = flowerBgCanvas.getContext("2d", { alpha: false });
+    // =========================================================================
+    // Булава из Minecraft (Heavy Core + Breeze Rod, воксельный ray-box)
+    // =========================================================================
+    const MACE_CHARS = ":-=+*#%@";
+
+    // Палитры: 0-тёмный каркас, 1-железо, 2-стальной блик, 3-свечение ядра, 4-Breeze Rod
+    const MACE_DARK_RAMP  = makeRamp([[20, 26, 36], [42, 52, 68], [66, 80, 102], [104, 122, 148]], 12);
+    const MACE_IRON_RAMP  = makeRamp([[54, 64, 80], [92, 108, 130], [136, 156, 184], [192, 210, 232]], 12);
+    const MACE_STEEL_RAMP = makeRamp([[104, 118, 138], [156, 174, 198], [214, 228, 246], [250, 253, 255]], 12);
+    const MACE_CORE_RAMP  = makeRamp([[18, 96, 168], [56, 189, 248], [146, 234, 255], [236, 252, 255]], 12);
+    const MACE_ROD_RAMP   = makeRamp([[38, 76, 122], [74, 142, 202], [132, 210, 246], [220, 246, 255]], 12);
+    const MACE_RAMPS = [MACE_DARK_RAMP, MACE_IRON_RAMP, MACE_STEEL_RAMP, MACE_CORE_RAMP, MACE_ROD_RAMP];
+
+    // 16x16 текстура Heavy Core (d=каркас, m=железо, s=блик/заклёпка, c=энергетическая прорезь)
+    const HEAVY_CORE_RAW = [
+      "ddsddddddddddssd",
+      "dsmmmmmmmmmmmmsd",
+      "smmdssssssssdmms",
+      "dmdsmmmmmmmmsdmd",
+      "dmdmddddddddmdmd",
+      "dmdmdmmmmmmmdmdm",
+      "dmdmdmccccmmdmdd",
+      "dmdmdmcssccmdmdm",
+      "dmdmdmccsscmdmdm",
+      "dmdmdmccccmmdmdd",
+      "dmdmdmmmmmmmdmdm",
+      "dmdmddddddddmdmd",
+      "dmdsmmmmmmmmsdmd",
+      "smmdssssssssdmms",
+      "dsmmmmmmmmmmmmsd",
+      "dssddddddddddssd"
+    ];
+    const CORE_MAP = { d: 0, m: 1, s: 2, c: 3 };
+    const CORE_TEX = HEAVY_CORE_RAW.map((row) => Uint8Array.from(row, (ch) => CORE_MAP[ch] ?? 1));
+
+    // 8x8 текстура боковых стальных пластин булавы
+    const PLATE_RAW = [
+      "sdddddd s".replace(" ", "d"),
+      "dmssssmd",
+      "dsddddsd",
+      "dsdccdsd",
+      "dsdccdsd",
+      "dsddddsd",
+      "dmssssmd",
+      "sdddddds"
+    ];
+    const PLATE_TEX = PLATE_RAW.map((row) => Uint8Array.from(row, (ch) => CORE_MAP[ch] ?? 1));
+
+    const MACE_PARTS = [
+      { x0: -0.30,  x1:  0.30,  y0: -0.94, y1: -0.34, z0: -0.30,  z1:  0.30,  mat: 0 }, // Heavy Core
+      { x0: -0.21,  x1:  0.21,  y0: -1.03, y1: -0.94, z0: -0.21,  z1:  0.21,  mat: 1 }, // верхняя крышка
+      { x0: -0.20,  x1:  0.20,  y0: -0.34, y1: -0.28, z0: -0.20,  z1:  0.20,  mat: 1 }, // нижняя крышка
+      { x0:  0.30,  x1:  0.348, y0: -0.84, y1: -0.44, z0: -0.22,  z1:  0.22,  mat: 2 }, // +X пластина
+      { x0: -0.348, x1: -0.30,  y0: -0.84, y1: -0.44, z0: -0.22,  z1:  0.22,  mat: 2 }, // -X пластина
+      { x0: -0.22,  x1:  0.22,  y0: -0.84, y1: -0.44, z0:  0.30,  z1:  0.348, mat: 2 }, // +Z пластина
+      { x0: -0.22,  x1:  0.22,  y0: -0.84, y1: -0.44, z0: -0.348, z1: -0.30,  mat: 2 }, // -Z пластина
+      { x0: -0.145, x1:  0.145, y0: -0.28, y1: -0.17, z0: -0.145, z1:  0.145, mat: 3 }, // верхняя муфта
+      { x0: -0.11,  x1:  0.11,  y0: -0.17, y1: -0.10, z0: -0.11,  z1:  0.11,  mat: 3 }, // нижняя муфта
+      { x0: -0.076, x1:  0.076, y0: -0.10, y1:  0.94, z0: -0.076, z1:  0.076, mat: 4 }, // Breeze Rod
+      { x0: -0.115, x1:  0.115, y0:  0.94, y1:  1.03, z0: -0.115, z1:  0.115, mat: 3 }, // навершие
+      { x0: -0.068, x1:  0.068, y0:  1.03, y1:  1.09, z0: -0.068, z1:  0.068, mat: 4 }  // кончик Breeze Rod
+    ].map((p) => ({
+      ...p,
+      invDx: 1 / (p.x1 - p.x0),
+      invDy: 1 / (p.y1 - p.y0),
+      invDz: 1 / (p.z1 - p.z0)
+    }));
+
+    const WIND_CHARS = ["~", "-", "=", "+", "*", "o"];
+    const WIND_SWIRLS = Array.from({ length: 28 }, (_, i) => ({
+      angle: (i * Math.PI * 2) / 14 + (i % 2) * 0.4,
+      r: 0.19 + (i % 5) * 0.048,
+      yBase: -0.18 + (i / 27) * 1.15,
+      speed: 2.2 + (i % 4) * 0.45,
+      ch: WIND_CHARS[i % WIND_CHARS.length],
+      phase: i * 0.7
+    }));
+
+    // =========================================================================
+    // Значок Antigravity (SDF + Raymarching)
+    // =========================================================================
+    const AG_CHARS = ":-=+*#%@";
+    const AG_HALF_D = 0.14;
+    const AG_BEVEL = 0.085;
+    const AG_BOX_X = 1.04, AG_BOX_Y = 0.92, AG_BOX_Z = 0.26;
+    const AG_GRID = 96;
+    const AG_MIN_X = -1.16, AG_MAX_X = 1.16;
+    const AG_MIN_Y = -1.06, AG_MAX_Y = 1.06;
+    const AG_INV_W = (AG_GRID - 1) / (AG_MAX_X - AG_MIN_X);
+    const AG_INV_H = (AG_GRID - 1) / (AG_MAX_Y - AG_MIN_Y);
+
+    const agDistGrid = new Float32Array(AG_GRID * AG_GRID);
+    const agSGrid = new Float32Array(AG_GRID * AG_GRID);
+
+    (function buildAntigravitySDF() {
+      const SAMPLES = 128;
+      const sx = new Float32Array(SAMPLES), sy = new Float32Array(SAMPLES);
+      const sr = new Float32Array(SAMPLES), ss = new Float32Array(SAMPLES);
+      for (let i = 0; i < SAMPLES; i++) {
+        const s = -1 + (2 * i) / (SAMPLES - 1);
+        const u = Math.abs(s);
+        const sign = s < 0 ? -1 : 1;
+        sx[i] = sign * (0.66 * u + 0.14 * Math.pow(u, 2.6));
+        const blend = 0.72 * (u * u * (3 - 2 * u)) + 0.28 * (u * u);
+        sy[i] = -0.58 + 1.24 * blend;
+        sr[i] = (0.25 - 0.10 * Math.pow(u, 1.15)) - AG_BEVEL;
+        ss[i] = (s + 1) * 0.5;
+      }
+      for (let iy = 0; iy < AG_GRID; iy++) {
+        const y = AG_MIN_Y + ((AG_MAX_Y - AG_MIN_Y) * iy) / (AG_GRID - 1);
+        const rowOff = iy * AG_GRID;
+        for (let ix = 0; ix < AG_GRID; ix++) {
+          const x = AG_MIN_X + ((AG_MAX_X - AG_MIN_X) * ix) / (AG_GRID - 1);
+          let bestD = 1e9, bestS = 0.5;
+          for (let k = 0; k < SAMPLES; k++) {
+            const d = Math.hypot(x - sx[k], y - sy[k]) - sr[k];
+            if (d < bestD) { bestD = d; bestS = ss[k]; }
+          }
+          agDistGrid[rowOff + ix] = bestD;
+          agSGrid[rowOff + ix] = bestS;
+        }
+      }
+    })();
+
+    const AG_U_STEPS = 48, AG_B_STEPS = 12;
+    const AG_STOPS = [
+      [59, 130, 246], [34, 211, 238], [74, 222, 128],
+      [250, 204, 21], [251, 120, 72], [239, 68, 68]
+    ];
+    const AG_COLOR_LUT = new Array(AG_U_STEPS * AG_B_STEPS);
+    (function buildAntigravityLUT() {
+      for (let iu = 0; iu < AG_U_STEPS; iu++) {
+        const t = iu / (AG_U_STEPS - 1);
+        const scaled = t * (AG_STOPS.length - 1);
+        const lo = Math.floor(scaled), hi = Math.min(AG_STOPS.length - 1, lo + 1);
+        const f = scaled - lo;
+        const br = AG_STOPS[lo][0] + (AG_STOPS[hi][0] - AG_STOPS[lo][0]) * f;
+        const bg = AG_STOPS[lo][1] + (AG_STOPS[hi][1] - AG_STOPS[lo][1]) * f;
+        const bb = AG_STOPS[lo][2] + (AG_STOPS[hi][2] - AG_STOPS[lo][2]) * f;
+        for (let ib = 0; ib < AG_B_STEPS; ib++) {
+          const b = ib / (AG_B_STEPS - 1);
+          const shade = 0.24 + b * 0.88;
+          const specMix = Math.max(0, (b - 0.72) / 0.28) * 0.52;
+          const r = Math.min(255, Math.round(br * shade * (1 - specMix) + 250 * specMix));
+          const g = Math.min(255, Math.round(bg * shade * (1 - specMix) + 252 * specMix));
+          const bl = Math.min(255, Math.round(bb * shade * (1 - specMix) + 255 * specMix));
+          AG_COLOR_LUT[iu * AG_B_STEPS + ib] = `rgb(${r},${g},${bl})`;
+        }
+      }
+    })();
+
+    let agSampledS = 0.5;
+    function sampleArch2D(x, y) {
+      if (x < AG_MIN_X || x > AG_MAX_X || y < AG_MIN_Y || y > AG_MAX_Y) {
+        const dx = x < AG_MIN_X ? AG_MIN_X - x : x > AG_MAX_X ? x - AG_MAX_X : 0;
+        const dy = y < AG_MIN_Y ? AG_MIN_Y - y : y > AG_MAX_Y ? y - AG_MAX_Y : 0;
+        agSampledS = x < 0 ? 0 : 1;
+        return Math.hypot(dx, dy) + 0.14;
+      }
+      const fx = (x - AG_MIN_X) * AG_INV_W, fy = (y - AG_MIN_Y) * AG_INV_H;
+      const x0 = Math.min(AG_GRID - 2, fx | 0), y0 = Math.min(AG_GRID - 2, fy | 0);
+      const tx = fx - x0, ty = fy - y0;
+      const r0 = y0 * AG_GRID + x0, r1 = r0 + AG_GRID;
+      const d0 = agDistGrid[r0] + (agDistGrid[r0 + 1] - agDistGrid[r0]) * tx;
+      const d1 = agDistGrid[r1] + (agDistGrid[r1 + 1] - agDistGrid[r1]) * tx;
+      const s0 = agSGrid[r0] + (agSGrid[r0 + 1] - agSGrid[r0]) * tx;
+      const s1 = agSGrid[r1] + (agSGrid[r1 + 1] - agSGrid[r1]) * tx;
+      agSampledS = s0 + (s1 - s0) * ty;
+      return d0 + (d1 - d0) * ty;
+    }
+
+    function mapArch(x, y, z) {
+      const qx = sampleArch2D(x, y);
+      const qy = Math.abs(z) - AG_HALF_D;
+      const ox = qx > 0 ? qx : 0, oy = qy > 0 ? qy : 0;
+      return Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - AG_BEVEL;
+    }
+
+    // =========================================================================
+    // Офскрин-кеши фонов, буферы и атласы символов
+    // =========================================================================
+    const bgCaches = {
+      rose_bloom: document.createElement("canvas"),
+      rose_stem:  document.createElement("canvas"),
+      sakura:     document.createElement("canvas"),
+      lotus:      document.createElement("canvas"),
+      mace:       document.createElement("canvas"),
+      antigravity: document.createElement("canvas"),
+      block:      document.createElement("canvas")
+    };
+
+    const symCanvas = document.createElement("canvas");
+    const symCtx = symCanvas.getContext("2d");
+    const glow1 = document.createElement("canvas");
+    const glow1Ctx = glow1.getContext("2d");
+    glow1.width = glow1.height = 148;
+    const glow2 = document.createElement("canvas");
+    const glow2Ctx = glow2.getContext("2d");
+    glow2.width = glow2.height = 56;
+
+    let atlasRose = null, atlasSakura = null, atlasLotus = null;
 
     let W = 0, H = 0, DPR = 1, minSide = 0;
     let cellW = 7, cellH = 8, fontSize = 10;
-    let blockFocal = 360, flowerFocal = 380;
+    let agFocal = 360, blockFocal = 360, flowerFocal = 380, maceFocal = 380;
+
+    // Буферы для плотных раскрывающихся цветов
+    let symSize = 360, symDpr = 1;
+    let bCols = 60, bRows = 56;
+    let bCellW = 5, bCellH = 5.4, bTileW = 8, bTileH = 8;
+    let bZBuf = new Float32Array(0);
+    let bCharBuf = new Uint8Array(0);
+    let bColorBuf = new Uint8Array(0);
+
+    // Буферы для классической розы на стебле
     let fCols = 0, fRows = 0;
     let fZBuf = new Float32Array(0);
     let fCharBuf = new Uint8Array(0);
     let fColorIdx = new Uint8Array(0);
 
-    let blockParticles = [];
-    let emberParticles = [];
+    // Фоновые частицы
+    let agParticles = [], blockParticles = [], emberParticles = [];
+    let sakuraPetals = [], maceDust = [];
+    const AG_PARTICLE_COLORS = ["56,189,248", "34,211,238", "74,222,128", "250,204,21", "251,113,133"];
 
     function initParticles() {
+      agParticles = Array.from({ length: 48 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.9 + 0.6,
+        vy: -(Math.random() * 34 + 14), vx: (Math.random() - 0.5) * 10,
+        phase: Math.random() * Math.PI * 2,
+        rgb: AG_PARTICLE_COLORS[Math.floor(Math.random() * AG_PARTICLE_COLORS.length)]
+      }));
+
       blockParticles = Array.from({ length: 34 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
+        x: Math.random() * W, y: Math.random() * H,
         r: Math.random() * 1.4 + 0.5,
-        vy: -(Math.random() * 12 + 5),
-        vx: (Math.random() - 0.5) * 6,
+        vy: -(Math.random() * 12 + 5), vx: (Math.random() - 0.5) * 6,
         phase: Math.random() * Math.PI * 2
       }));
 
       emberParticles = Array.from({ length: 42 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
+        x: Math.random() * W, y: Math.random() * H,
         r: Math.random() * 1.8 + 0.6,
-        vy: -(Math.random() * 18 + 6),
-        vx: (Math.random() - 0.5) * 10,
+        vy: -(Math.random() * 18 + 6), vx: (Math.random() - 0.5) * 10,
         phase: Math.random() * Math.PI * 2,
         warm: Math.random() > 0.22
       }));
+
+      sakuraPetals = Array.from({ length: 30 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 2.4 + 1.1,
+        vy: Math.random() * 18 + 10, vx: Math.random() * 14 - 4,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      maceDust = Array.from({ length: 34 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.6 + 0.5,
+        vy: -(Math.random() * 22 + 8), vx: (Math.random() - 0.5) * 10,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function fillRadialBg(cv, c0, c1, c2, cxRatio, cyRatio) {
+      cv.width = Math.max(1, W);
+      cv.height = Math.max(1, H);
+      const c = cv.getContext("2d", { alpha: false });
+      const g = c.createRadialGradient(
+        W * cxRatio, H * cyRatio, 10,
+        W * 0.5, H * 0.5, Math.max(W, H) * 0.8
+      );
+      g.addColorStop(0, c0);
+      g.addColorStop(0.46, c1);
+      g.addColorStop(1, c2);
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
     }
 
     function buildBgCaches() {
-      blockBgCanvas.width = flowerBgCanvas.width = Math.max(1, W);
-      blockBgCanvas.height = flowerBgCanvas.height = Math.max(1, H);
-
-      const bgB = blockBgCtx.createRadialGradient(
-        W * 0.5, H * 0.44, 10,
-        W * 0.5, H * 0.5, Math.max(W, H) * 0.8
-      );
-      bgB.addColorStop(0, "#161b26");
-      bgB.addColorStop(0.5, "#0b0e15");
-      bgB.addColorStop(1, "#04060a");
-      blockBgCtx.fillStyle = bgB;
-      blockBgCtx.fillRect(0, 0, W, H);
-
-      const bgF = flowerBgCtx.createRadialGradient(
-        W * 0.5, H * 0.46, 12,
-        W * 0.5, H * 0.5, Math.max(W, H) * 0.78
-      );
-      bgF.addColorStop(0, "#1d0710");
-      bgF.addColorStop(0.42, "#0d0308");
-      bgF.addColorStop(1, "#040104");
-      flowerBgCtx.fillStyle = bgF;
-      flowerBgCtx.fillRect(0, 0, W, H);
+      fillRadialBg(bgCaches.rose_bloom, "#421926", "#230c15", "#0c0408", 0.5, 0.48);
+      fillRadialBg(bgCaches.rose_stem,  "#1d0710", "#0d0308", "#040104", 0.5, 0.46);
+      fillRadialBg(bgCaches.sakura,     "#361428", "#1c0a17", "#0a040a", 0.5, 0.48);
+      fillRadialBg(bgCaches.lotus,      "#0c2244", "#061124", "#02050d", 0.5, 0.48);
+      fillRadialBg(bgCaches.mace,       "#122236", "#08101c", "#04070e", 0.5, 0.46);
+      fillRadialBg(bgCaches.antigravity,"#10172a", "#080c18", "#03050a", 0.5, 0.45);
+      fillRadialBg(bgCaches.block,      "#161b26", "#0b0e15", "#04060a", 0.5, 0.44);
     }
 
     function resize() {
@@ -632,18 +1181,45 @@
       canvas.height = Math.floor(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
+      // Стандартная сетка (блок, стебель, антигравити, булава)
       cellW = Math.max(5.5, Math.min(10.5, (minSide * 0.62) / 38));
       cellH = cellW * 1.12;
       fontSize = cellW * 1.48;
+      agFocal = minSide * 0.98;
       blockFocal = minSide * 0.96;
       flowerFocal = minSide * 1.04;
+      maceFocal = minSide * 1.18;
+
+      // Плотна квадратная сетка для раскрывающихся цветов (высокая детализация!)
+      symSize = Math.ceil(minSide * 0.90);
+      symDpr = Math.min(DPR, 2);
+      symCanvas.width = Math.floor(symSize * symDpr);
+      symCanvas.height = Math.floor(symSize * symDpr);
+      symCtx.setTransform(1, 0, 0, 1, 0, 0);
+
+      bCols = 58;
+      bCellW = (symSize * 0.92) / bCols;
+      bCellH = bCellW * 1.04;
+      bRows = Math.floor((symSize * 0.92) / bCellH);
+      bTileW = Math.max(5, Math.round(bCellW * symDpr));
+      bTileH = Math.max(5, Math.round(bCellH * symDpr));
+
+      const bTotal = bCols * bRows;
+      bZBuf = new Float32Array(bTotal);
+      bCharBuf = new Uint8Array(bTotal);
+      bColorBuf = new Uint8Array(bTotal);
+
+      const atlasFontPx = Math.max(6, Math.round(bTileW * 1.44));
+      atlasRose = createGlyphAtlas(ROSE_BLOOM_PALETTE, bTileW, bTileH, atlasFontPx);
+      atlasSakura = createGlyphAtlas(SAKURA_PALETTE, bTileW, bTileH, atlasFontPx);
+      atlasLotus = createGlyphAtlas(LOTUS_PALETTE, bTileW, bTileH, atlasFontPx);
 
       fCols = Math.ceil(W / cellW) + 2;
       fRows = Math.ceil(H / cellH) + 2;
-      const total = fCols * fRows;
-      fZBuf = new Float32Array(total);
-      fCharBuf = new Uint8Array(total);
-      fColorIdx = new Uint8Array(total);
+      const fTotal = fCols * fRows;
+      fZBuf = new Float32Array(fTotal);
+      fCharBuf = new Uint8Array(fTotal);
+      fColorIdx = new Uint8Array(fTotal);
 
       buildBgCaches();
       if (blockParticles.length === 0) initParticles();
@@ -653,134 +1229,273 @@
     if (tg?.onEvent) tg.onEvent("viewportChanged", resize);
     resize();
 
-    // === Рендер червоної квітки ===
-    const F_DIST = 4.1;
-    const F_SUN_X = -0.34, F_SUN_Y = -0.78, F_SUN_Z = -0.52;
-    const F_FILL_X = 0.52, F_FILL_Y = -0.10, F_FILL_Z = -0.84;
+    // =========================================================================
+    // Рендер 3 раскрывающихся цветов (Роза фото, Сакура, Лотос) + bloom glow
+    // =========================================================================
+    let bloomElapsed = 1.9; // начинаем уже красиво полураскрытым
+    let bloomYaw = 0.0;
+    let bloomGlobalTime = 0.0;
 
-    let fYaw = 0.35;
-    let fPitch = 0.48;
-    let fTime = 0;
+    function renderBloomFlower(dt, variant) {
+      bloomElapsed += dt;
+      bloomGlobalTime += dt;
+      bloomYaw += dt * (variant === "sakura" ? 0.36 : 0.44);
 
-    function renderFlower(dt) {
-      fTime += dt;
-      fYaw += dt * 0.62;
-      fPitch = 0.48 + Math.sin(fTime * 0.65) * 0.14;
-      const bob = Math.sin(fTime * 1.55);
+      const rawProg = Math.min(1, Math.max(0, bloomElapsed / 4.2));
+      const baseBloom = easeOutCubic(rawProg);
+      const breathe = rawProg >= 1 ? Math.sin((bloomElapsed - 4.2) * 1.25) * 0.055 : 0;
+      const bloom = Math.max(0.05, Math.min(1, baseBloom + breathe));
 
-      const cx = W * 0.5;
-      const cy = H * 0.50 + bob * (minSide * 0.016);
+      const isRose = variant === "rose_bloom";
+      const isSakura = variant === "sakura";
+      const layers = isRose ? ROSE_LAYERS : isSakura ? SAKURA_LAYERS : LOTUS_LAYERS;
+      const stamens = isRose ? ROSE_STAMENS : isSakura ? SAKURA_STAMENS : LOTUS_STAMENS;
+      const atlas = isRose ? atlasRose : isSakura ? atlasSakura : atlasLotus;
+      const bg = bgCaches[variant];
 
-      ctx.drawImage(flowerBgCanvas, 0, 0, W, H);
+      const pitch = isRose
+        ? 1.18 + Math.sin(bloomGlobalTime * 0.55) * 0.09
+        : isSakura
+          ? 1.12 + Math.sin(bloomGlobalTime * 0.5) * 0.12
+          : 0.96 + Math.sin(bloomGlobalTime * 0.58) * 0.14;
 
-      // М'яке рубінове світіння позаду бутона
-      const cosY = Math.cos(fYaw), sinY = Math.sin(fYaw);
-      const cosP = Math.cos(fPitch), sinP = Math.sin(fPitch);
+      const cxW = W * 0.5;
+      const cyW = H * 0.49;
 
-      const headY = -0.44;
-      const headWy = headY * cosP;
-      const headWz = headY * sinP + F_DIST;
-      const headSy = cy + (headWy * flowerFocal) / headWz;
-      const pulse = 0.94 + Math.sin(fTime * 1.9) * 0.06;
-      const auraR = minSide * 0.38 * pulse;
+      // 1. Бархатный фон
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(bg, 0, 0, W, H);
 
-      const aura = ctx.createRadialGradient(cx, headSy, 6, cx, headSy, auraR);
-      aura.addColorStop(0, "rgba(255, 38, 76, 0.28)");
-      aura.addColorStop(0.42, "rgba(180, 14, 48, 0.12)");
-      aura.addColorStop(0.75, "rgba(95, 6, 26, 0.04)");
-      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, W, H);
-
-      // Дрібні світні іскри в темряві
-      for (let i = 0; i < emberParticles.length; i++) {
-        const p = emberParticles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.y < -10) {
-          p.y = H + 10;
-          p.x = Math.random() * W;
+      // Лёгкие фоновые пылинки / лепестки
+      if (isSakura) {
+        for (let i = 0; i < sakuraPetals.length; i++) {
+          const p = sakuraPetals[i];
+          p.x += p.vx * dt + Math.sin(bloomGlobalTime * 1.6 + p.phase) * 10 * dt;
+          p.y += p.vy * dt;
+          if (p.y > H + 12) { p.y = -12; p.x = Math.random() * W; }
+          if (p.x > W + 12) p.x = -12;
+          if (p.x < -12) p.x = W + 12;
+          const alpha = 0.22 + (Math.sin(bloomGlobalTime * 2 + p.phase) * 0.5 + 0.5) * 0.35;
+          ctx.fillStyle = `rgba(255,190,224,${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.72, bloomGlobalTime + p.phase, 0, Math.PI * 2);
+          ctx.fill();
         }
-        if (p.x < -10) p.x = W + 10;
-        if (p.x > W + 10) p.x = -10;
-
-        const alpha = 0.16 + (Math.sin(fTime * 2.1 + p.phase) * 0.5 + 0.5) * 0.45;
-        ctx.fillStyle = p.warm
-          ? `rgba(255,96,124,${alpha.toFixed(2)})`
-          : `rgba(255,196,208,${(alpha * 0.65).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+      } else {
+        const dotRgb = isRose ? "255,112,138" : "96,216,255";
+        for (let i = 0; i < emberParticles.length; i++) {
+          const p = emberParticles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+          if (p.x < -10) p.x = W + 10;
+          if (p.x > W + 10) p.x = -10;
+          const alpha = 0.14 + (Math.sin(bloomGlobalTime * 2.0 + p.phase) * 0.5 + 0.5) * 0.34;
+          ctx.fillStyle = `rgba(${dotRgb},${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Очищаємо буфери квітки
-      fZBuf.fill(0);
-      fCharBuf.fill(0);
+      // 2. Мягкое свечение вокруг бутона на фоне
+      const haloR = minSide * 0.44 * (0.94 + Math.sin(bloomGlobalTime * 1.4) * 0.06);
+      const halo = ctx.createRadialGradient(cxW, cyW, 8, cxW, cyW, haloR);
+      if (isRose) {
+        halo.addColorStop(0, "rgba(210, 42, 72, 0.28)");
+        halo.addColorStop(0.5, "rgba(130, 18, 42, 0.12)");
+      } else if (isSakura) {
+        halo.addColorStop(0, "rgba(255, 118, 188, 0.24)");
+        halo.addColorStop(0.5, "rgba(180, 48, 118, 0.10)");
+      } else {
+        halo.addColorStop(0, "rgba(48, 190, 255, 0.26)");
+        halo.addColorStop(0.5, "rgba(24, 78, 190, 0.12)");
+      }
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, H);
 
-      const { count, px, py, pz, nx, ny, nz, ao, rim, mat } = flowerGeo;
-      const maxChar = FLOWER_CHARS.length - 1;
-      const invCellW = 1 / cellW;
-      const invCellH = 1 / cellH;
+      // 3. Z-буферизованный рендер символов лепестков
+      bZBuf.fill(0);
+      bCharBuf.fill(0);
 
-      let minGX = fCols, maxGX = 0, minGY = fRows, maxGY = 0;
+      const cosY = Math.cos(bloomYaw), sinY = Math.sin(bloomYaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-      for (let i = 0; i < count; i++) {
-        const x = px[i], y = py[i], z = pz[i];
+      const DIST = 3.15;
+      const focal = isRose ? symSize * 1.24 : symSize * 1.16;
+      const halfCols = bCols * 0.5;
+      const halfRows = bRows * 0.5;
+      const invCellW = 1 / bCellW;
+      const invCellH = 1 / bCellH;
 
-        const x1 = x * cosY + z * sinY;
-        const z1 = -x * sinY + z * cosY;
-        const wy = y * cosP - z1 * sinP;
-        const wz = y * sinP + z1 * cosP + F_DIST;
+      // Ключевой свет сверху-слева-спереди (создаёт яркие блики на краях как на фото!)
+      const lx = -0.52, ly = -0.44, lz = -0.73;
+      const fx = 0.55, fy = 0.28, fz = -0.78;
 
+      const nLayers = layers.length;
+      let minGX = bCols, maxGX = 0, minGY = bRows, maxGY = 0;
+
+      for (let li = 0; li < nLayers; li++) {
+        const L = layers[li];
+        const lNorm = nLayers > 1 ? li / (nLayers - 1) : 1;
+        // Внешние слои раскрываются чуть раньше внутренних
+        const delay = (1 - lNorm) * 0.28;
+        const lBloom = Math.min(1, Math.max(0, (bloom - delay) / (1 - delay)));
+        const tilt = L.tiltC + (L.tiltO - L.tiltC) * lBloom;
+        const sinT = Math.sin(tilt), cosT = Math.cos(tilt);
+        const wTable = isRose ? puW_Rose : isSakura ? puW_Sakura : puW_Lotus;
+        const aoBase = isRose ? (0.14 + lNorm * 0.34) : isSakura ? (0.34 + lNorm * 0.24) : (0.20 + lNorm * 0.28);
+
+        for (let k = 0; k < L.k; k++) {
+          const baseAng = (k * Math.PI * 2) / L.k + L.phase + lNorm * 0.24;
+
+          // Заполняем 3D-сетку лепестка
+          for (let iu = 0; iu < P_UN; iu++) {
+            const u = puU[iu];
+            const uPow = puPow082[iu];
+            const curlU = puCurl[iu];
+            const wProf = wTable[iu];
+            const rCore = L.rBase + sinT * L.len * uPow;
+            const yCore = L.yOff - cosT * L.len * uPow;
+            const swirl = isRose ? u * 0.24 * (1 - lNorm * 0.42) : 0;
+            const rowOff = iu * P_VN;
+
+            for (let iv = 0; iv < P_VN; iv++) {
+              const v = pvV[iv];
+              const cup = pvCup[iv];
+              const ang = baseAng + v * L.width * wProf + swirl;
+
+              let r = rCore + L.curl * curlU * (0.45 + 0.55 * cup);
+              let y = yCore + L.curl * curlU * 0.48 * (1 - 0.35 * cup);
+
+              if (isRose) {
+                r += 0.022 * (1 - cup) * u;
+                y += 0.018 * v * v * u * u;
+              } else if (isSakura) {
+                // Характерная выемка на кончике лепестка сакуры
+                const notch = 1 - 0.20 * u * u * u * pvNotch[iv];
+                r = L.rBase + (r - L.rBase) * notch;
+                y -= 0.045 * cup * Math.sin(u * Math.PI);
+              } else {
+                // Острая ложкообразная форма лотоса
+                r += 0.03 * Math.sin(u * Math.PI) * cup;
+                y -= 0.055 * (1 - cup) * u;
+              }
+
+              const idx = rowOff + iv;
+              tmpPX[idx] = Math.cos(ang) * r;
+              tmpPY[idx] = y;
+              tmpPZ[idx] = Math.sin(ang) * r;
+            }
+          }
+
+          // Проекция, нормали по сетке и освещение
+          for (let iu = 0; iu < P_UN; iu++) {
+            const u = puU[iu];
+            const ao = Math.min(1, aoBase + (1 - aoBase) * Math.pow(u, isRose ? 1.15 : 0.85));
+            const edgeFactor = puEdge[iu];
+            const iu0 = iu > 0 ? iu - 1 : 0;
+            const iu1 = iu < P_UN - 1 ? iu + 1 : P_UN - 1;
+            const rowOff = iu * P_VN;
+            const r0Off = iu0 * P_VN;
+            const r1Off = iu1 * P_VN;
+
+            for (let iv = 0; iv < P_VN; iv++) {
+              const pIdx = rowOff + iv;
+              const x = tmpPX[pIdx], y = tmpPY[pIdx], z = tmpPZ[pIdx];
+
+              const x1 = x * cosY + z * sinY;
+              const z1 = -x * sinY + z * cosY;
+              const wy = y * cosP - z1 * sinP;
+              const wz = y * sinP + z1 * cosP + DIST;
+              const ooz = 1 / wz;
+
+              const gx = Math.floor(halfCols + (x1 * focal * ooz) * invCellW);
+              const gy = Math.floor(halfRows + (wy * focal * ooz) * invCellH);
+              if (gx < 0 || gx >= bCols || gy < 0 || gy >= bRows) continue;
+
+              const bufIdx = gx + gy * bCols;
+              if (ooz <= bZBuf[bufIdx]) continue;
+              bZBuf[bufIdx] = ooz;
+
+              const iv0 = iv > 0 ? iv - 1 : 0;
+              const iv1 = iv < P_VN - 1 ? iv + 1 : P_VN - 1;
+
+              const ux = tmpPX[r1Off + iv] - tmpPX[r0Off + iv];
+              const uy = tmpPY[r1Off + iv] - tmpPY[r0Off + iv];
+              const uz = tmpPZ[r1Off + iv] - tmpPZ[r0Off + iv];
+              const vx = tmpPX[rowOff + iv1] - tmpPX[rowOff + iv0];
+              const vy = tmpPY[rowOff + iv1] - tmpPY[rowOff + iv0];
+              const vz = tmpPZ[rowOff + iv1] - tmpPZ[rowOff + iv0];
+
+              let nx = uy * vz - uz * vy;
+              let ny = uz * vx - ux * vz;
+              let nz = ux * vy - uy * vx;
+              const nl = Math.hypot(nx, ny, nz);
+              if (nl > 1e-6) {
+                const invNl = 1 / nl;
+                nx *= invNl; ny *= invNl; nz *= invNl;
+              } else {
+                nx = 0; ny = -1; nz = 0;
+              }
+
+              const nx1 = nx * cosY + nz * sinY;
+              const nz1 = -nx * sinY + nz * cosY;
+              let wnx = nx1;
+              let wny = ny * cosP - nz1 * sinP;
+              let wnz = ny * sinP + nz1 * cosP;
+              if (wnz > 0) { wnx = -wnx; wny = -wny; wnz = -wnz; }
+
+              let diff = wnx * lx + wny * ly + wnz * lz;
+              if (diff < 0) diff = 0;
+              let fill = wnx * fx + wny * fy + wnz * fz;
+              if (fill < 0) fill = 0;
+              const fresnel = 1 + wnz; // 0 на лице, 1 на силуэте края
+
+              // Выраженный светлый бархатный кант на загнутых верхних краях (как на фото!)
+              let lip = edgeFactor * (0.38 + 0.62 * fresnel + diff * 0.45);
+              if (isRose) {
+                lip *= 0.65 + 0.45 * pvCup[iv];
+              }
+              let b = (0.14 + diff * 0.56 + fill * 0.20) * ao + lip * (isRose ? 0.56 : 0.44);
+              if (b < 0.04) b = 0.04;
+              else if (b > 1) b = 1;
+
+              bCharBuf[bufIdx] = Math.min(7, Math.floor(b * 7.99)) + 1;
+              bColorBuf[bufIdx] = Math.min(21, Math.round(b * 21));
+
+              if (gx < minGX) minGX = gx;
+              if (gx > maxGX) maxGX = gx;
+              if (gy < minGY) minGY = gy;
+              if (gy > maxGY) maxGY = gy;
+            }
+          }
+        }
+      }
+
+      // 4. Золотистые тычинки в самом центре
+      for (let i = 0; i < stamens.length; i++) {
+        const s = stamens[i];
+        const x1 = s.x * cosY + s.z * sinY;
+        const z1 = -s.x * sinY + s.z * cosY;
+        const wy = s.y * cosP - z1 * sinP;
+        const wz = s.y * sinP + z1 * cosP + DIST;
         const ooz = 1 / wz;
-        const sx = cx + x1 * flowerFocal * ooz;
-        const sy = cy + wy * flowerFocal * ooz;
 
-        const gx = Math.floor(sx * invCellW);
-        const gy = Math.floor(sy * invCellH);
-        if (gx < 0 || gx >= fCols || gy < 0 || gy >= fRows) continue;
+        const gx = Math.floor(halfCols + (x1 * focal * ooz) * invCellW);
+        const gy = Math.floor(halfRows + (wy * focal * ooz) * invCellH);
+        if (gx < 0 || gx >= bCols || gy < 0 || gy >= bRows) continue;
 
-        const idx = gx + gy * fCols;
-        if (ooz > fZBuf[idx]) {
-          fZBuf[idx] = ooz;
-
-          const lnx = nx[i], lny = ny[i], lnz = nz[i];
-          const nx1 = lnx * cosY + lnz * sinY;
-          const nz1 = -lnx * sinY + lnz * cosY;
-          let wnx = nx1;
-          let wny = lny * cosP - nz1 * sinP;
-          let wnz = lny * sinP + nz1 * cosP;
-
-          // Двостороннє освітлення пелюсток і листків
-          if (wnz > 0) {
-            wnx = -wnx;
-            wny = -wny;
-            wnz = -wnz;
-          }
-
-          let sun = wnx * F_SUN_X + wny * F_SUN_Y + wnz * F_SUN_Z;
-          if (sun < 0) sun = 0;
-          let fill = wnx * F_FILL_X + wny * F_FILL_Y + wnz * F_FILL_Z;
-          if (fill < 0) fill = 0;
-          const viewLit = -wnz;
-
-          const mType = mat[i];
-          let b;
-          if (mType === 0) {
-            b = (0.18 + sun * 0.52 + fill * 0.16 + viewLit * 0.16) * ao[i] + rim[i] * 0.24;
-          } else {
-            b = (0.22 + sun * 0.54 + fill * 0.18 + viewLit * 0.12) * ao[i] + rim[i] * 0.12;
-          }
-
-          if (b < 0.05) b = 0.05;
-          else if (b > 1) b = 1;
-
-          const chIdx = Math.min(maxChar, Math.max(0, Math.round(b * maxChar)));
-          const shadeIdx = Math.min(15, Math.max(0, Math.round(b * 15)));
-
-          fCharBuf[idx] = chIdx + 1;
-          fColorIdx[idx] = (mType === 1 ? 16 : 0) + shadeIdx;
-
+        const bufIdx = gx + gy * bCols;
+        // Даём лёгкий приоритет тычинкам внутри чаши цветка
+        if (ooz * 1.015 >= bZBuf[bufIdx]) {
+          bZBuf[bufIdx] = ooz * 1.015;
+          const shimmer = 0.72 + Math.sin(bloomGlobalTime * 4 + i * 1.3) * 0.28;
+          const gVal = Math.min(1, s.glow * shimmer);
+          bCharBuf[bufIdx] = (gVal > 0.72 ? 5 : 4) + 1;
+          bColorBuf[bufIdx] = 22 + Math.min(7, Math.round(gVal * 7));
           if (gx < minGX) minGX = gx;
           if (gx > maxGX) maxGX = gx;
           if (gy < minGY) minGY = gy;
@@ -790,14 +1505,144 @@
 
       if (minGX > maxGX) return;
 
+      // 5. Блитим символы из готового атласа на symCanvas (максимальный FPS!)
+      symCtx.clearRect(0, 0, symCanvas.width, symCanvas.height);
+      const offX = (symCanvas.width - bCols * bTileW) * 0.5;
+      const offY = (symCanvas.height - bRows * bTileH) * 0.5;
+
+      for (let gy = minGY; gy <= maxGY; gy++) {
+        const dy = Math.round(offY + gy * bTileH);
+        const rowOff = gy * bCols;
+        for (let gx = minGX; gx <= maxGX; gx++) {
+          const idx = rowOff + gx;
+          const cRaw = bCharBuf[idx];
+          if (cRaw === 0) continue;
+          symCtx.drawImage(
+            atlas,
+            (cRaw - 1) * bTileW, bColorBuf[idx] * bTileH, bTileW, bTileH,
+            Math.round(offX + gx * bTileW), dy, bTileW, bTileH
+          );
+        }
+      }
+
+      // 6. Двухпроходный мягкий bloom через мини-канвасы (свечение как на видео!)
+      const destX = cxW - symSize * 0.5;
+      const destY = cyW - symSize * 0.5;
+
+      glow1Ctx.clearRect(0, 0, glow1.width, glow1.height);
+      glow1Ctx.imageSmoothingEnabled = true;
+      glow1Ctx.drawImage(symCanvas, 0, 0, glow1.width, glow1.height);
+
+      glow2Ctx.clearRect(0, 0, glow2.width, glow2.height);
+      glow2Ctx.imageSmoothingEnabled = true;
+      glow2Ctx.drawImage(glow1, 0, 0, glow2.width, glow2.height);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = isRose ? 0.36 : 0.30;
+      ctx.drawImage(glow1, destX, destY, symSize, symSize);
+      ctx.globalAlpha = isRose ? 0.34 : 0.28;
+      ctx.drawImage(glow2, destX, destY, symSize, symSize);
+
+      // Чёткие символы поверх ореола
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(symCanvas, destX, destY, symSize, symSize);
+    }
+
+    // =========================================================================
+    // Рендер 3D Розы на стебле (вариант rose_stem)
+    // =========================================================================
+    const F_DIST = 4.1;
+    const F_SUN_X = -0.34, F_SUN_Y = -0.78, F_SUN_Z = -0.52;
+    const F_FILL_X = 0.52, F_FILL_Y = -0.10, F_FILL_Z = -0.84;
+    let fYaw = 0.35, fPitch = 0.48, fTime = 0;
+
+    function renderStemFlower(dt) {
+      fTime += dt;
+      fYaw += dt * 0.62;
+      fPitch = 0.48 + Math.sin(fTime * 0.65) * 0.14;
+      const bob = Math.sin(fTime * 1.55);
+
+      const cx = W * 0.5;
+      const cy = H * 0.50 + bob * (minSide * 0.016);
+
+      ctx.drawImage(bgCaches.rose_stem, 0, 0, W, H);
+
+      const cosY = Math.cos(fYaw), sinY = Math.sin(fYaw);
+      const cosP = Math.cos(fPitch), sinP = Math.sin(fPitch);
+
+      const headY = -0.44;
+      const headSy = cy + ((headY * cosP) * flowerFocal) / (headY * sinP + F_DIST);
+      const auraR = minSide * 0.38 * (0.94 + Math.sin(fTime * 1.9) * 0.06);
+      const aura = ctx.createRadialGradient(cx, headSy, 6, cx, headSy, auraR);
+      aura.addColorStop(0, "rgba(255, 38, 76, 0.28)");
+      aura.addColorStop(0.42, "rgba(180, 14, 48, 0.12)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < emberParticles.length; i++) {
+        const p = emberParticles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+        const alpha = 0.16 + (Math.sin(fTime * 2.1 + p.phase) * 0.5 + 0.5) * 0.45;
+        ctx.fillStyle = p.warm
+          ? `rgba(255,96,124,${alpha.toFixed(2)})`
+          : `rgba(255,196,208,${(alpha * 0.65).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      fZBuf.fill(0); fCharBuf.fill(0);
+      const { count, px, py, pz, nx, ny, nz, ao, rim, mat } = flowerGeo;
+      const maxChar = FLOWER_STEM_CHARS.length - 1;
+      const invCellW = 1 / cellW, invCellH = 1 / cellH;
+      let minGX = fCols, maxGX = 0, minGY = fRows, maxGY = 0;
+
+      for (let i = 0; i < count; i++) {
+        const x = px[i], y = py[i], z = pz[i];
+        const x1 = x * cosY + z * sinY;
+        const z1 = -x * sinY + z * cosY;
+        const wy = y * cosP - z1 * sinP;
+        const wz = y * sinP + z1 * cosP + F_DIST;
+        const ooz = 1 / wz;
+        const gx = Math.floor((cx + x1 * flowerFocal * ooz) * invCellW);
+        const gy = Math.floor((cy + wy * flowerFocal * ooz) * invCellH);
+        if (gx < 0 || gx >= fCols || gy < 0 || gy >= fRows) continue;
+
+        const idx = gx + gy * fCols;
+        if (ooz > fZBuf[idx]) {
+          fZBuf[idx] = ooz;
+          const lnx = nx[i], lny = ny[i], lnz = nz[i];
+          const nx1 = lnx * cosY + lnz * sinY;
+          const nz1 = -lnx * sinY + lnz * cosY;
+          let wnx = nx1, wny = lny * cosP - nz1 * sinP, wnz = lny * sinP + nz1 * cosP;
+          if (wnz > 0) { wnx = -wnx; wny = -wny; wnz = -wnz; }
+          let sun = wnx * F_SUN_X + wny * F_SUN_Y + wnz * F_SUN_Z;
+          if (sun < 0) sun = 0;
+          let fill = wnx * F_FILL_X + wny * F_FILL_Y + wnz * F_FILL_Z;
+          if (fill < 0) fill = 0;
+          const mType = mat[i];
+          let b = mType === 0
+            ? (0.18 + sun * 0.52 + fill * 0.16 - wnz * 0.16) * ao[i] + rim[i] * 0.24
+            : (0.22 + sun * 0.54 + fill * 0.18 - wnz * 0.12) * ao[i] + rim[i] * 0.12;
+          if (b < 0.05) b = 0.05; else if (b > 1) b = 1;
+          fCharBuf[idx] = Math.min(maxChar, Math.max(0, Math.round(b * maxChar))) + 1;
+          fColorIdx[idx] = (mType === 1 ? 16 : 0) + Math.min(15, Math.max(0, Math.round(b * 15)));
+          if (gx < minGX) minGX = gx; if (gx > maxGX) maxGX = gx;
+          if (gy < minGY) minGY = gy; if (gy > maxGY) maxGY = gy;
+        }
+      }
+
+      if (minGX > maxGX) return;
       ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       let lastColor = "";
-      const halfW = cellW * 0.5;
-      const halfH = cellH * 0.5;
-
+      const halfW = cellW * 0.5, halfH = cellH * 0.5;
       for (let gy = minGY; gy <= maxGY; gy++) {
         const drawY = gy * cellH + halfH;
         const rowOff = gy * fCols;
@@ -805,205 +1650,192 @@
           const idx = rowOff + gx;
           const cRaw = fCharBuf[idx];
           if (cRaw === 0) continue;
-
-          const color = FLOWER_PALETTE[fColorIdx[idx]];
-          if (color !== lastColor) {
-            ctx.fillStyle = color;
-            lastColor = color;
-          }
-          ctx.fillText(FLOWER_CHARS[cRaw - 1], gx * cellW + halfW, drawY);
+          const color = FLOWER_STEM_PALETTE[fColorIdx[idx]];
+          if (color !== lastColor) { ctx.fillStyle = color; lastColor = color; }
+          ctx.fillText(FLOWER_STEM_CHARS[cRaw - 1], gx * cellW + halfW, drawY);
         }
       }
     }
 
     // =========================================================================
-    // Сцена 2: 3D Minecraft блок (raycasting)
+    // Рендер 3D Булавы из Minecraft (Heavy Core + Breeze Rod + Smash)
     // =========================================================================
-    const BLOCK_CHARS = ":=+*#%@";
+    const M_DIST = 4.6;
+    const M_SUN_X = -0.38, M_SUN_Y = -0.76, M_SUN_Z = -0.52;
+    const M_FILL_X = 0.52, M_FILL_Y = -0.10, M_FILL_Z = -0.84;
 
-    const GRASS_RAMP = makeRamp([
-      [48, 130, 38],
-      [90, 200, 60],
-      [148, 240, 88],
-      [218, 255, 174]
-    ], 16);
+    let mYaw = 0.55;
+    let mTime = 0;
+    let maceCycle = 0.0;
+    const MACE_PERIOD = 5.2;
+    let smashImpactAge = 99;
 
-    const DIRT_RAMP = makeRamp([
-      [82, 50, 30],
-      [138, 90, 56],
-      [190, 130, 84],
-      [238, 188, 142]
-    ], 16);
-
-    const STONE_RAMP = makeRamp([
-      [108, 114, 124],
-      [158, 166, 178],
-      [220, 226, 236]
-    ], 12);
-
-    const LEGEND = {
-      g: { mat: 0, v: -0.11 },
-      G: { mat: 0, v:  0.00 },
-      l: { mat: 0, v:  0.09 },
-      L: { mat: 0, v:  0.17 },
-      o: { mat: 1, v: -0.20 },
-      d: { mat: 1, v: -0.10 },
-      D: { mat: 1, v:  0.00 },
-      b: { mat: 1, v:  0.10 },
-      s: { mat: 2, v:  0.02 },
-      S: { mat: 2, v:  0.14 }
-    };
-
-    const TEX_TOP_RAW = [
-      "GlGggLGgGlGggLGg",
-      "gLGlGGgLlGgLGGgL",
-      "GGgLlGgGGlGGgLlG",
-      "lGgGGglGGgLlGgGG",
-      "GgGlGGgLlGgGGglG",
-      "LGGgLlGggGlGGgLG",
-      "gLlGgGGglGGLgLlG",
-      "GGgGGgLGGgGGgGGl",
-      "GlGGgLlGgLlGgGGg",
-      "gLglGGgGGgGGlGGL",
-      "GGgGGglGGLgLlGgG",
-      "lGgLlGgGGgGGgLGl",
-      "GgGGgLGlGGgLlGgG",
-      "LGlGgGGgLlGgGGgl",
-      "gGGgLlGgGGgLGlGG",
-      "lGgGGlGGlGgGGgLl"
-    ];
-
-    const TEX_SIDE_RAW = [
-      "GlGglGGgLGlGgGLg",
-      "gLGGgLlGgGGlGGgl",
-      "GGgLGGglGGgLlGGG",
-      "lGgogLGGgoGlGglG",
-      "oGoDoGlGoDoGLoGo",
-      "DobdDoGoDbdogDob",
-      "dDbDsDoDbDdbodDD",
-      "DbdDDDbDdDbDDSbD",
-      "bDDsbDdDDDbDbDDd",
-      "DDdDDDbDdDbsDDbD",
-      "dDbDDdDsbDDdDDdD",
-      "DbDDbDdDDbDDSbDb",
-      "DDdDbsDDdDDbDDdD",
-      "bDDdDDbDdDsbDDbD",
-      "DDsbDDdDbDDdDbdD",
-      "dDDbDDdDDbDdDDsb"
-    ];
-
-    const TEX_BOT_RAW = [
-      "dDbDDbDdDbsDDbDd",
-      "DDdDDdDbDDdDDdDb",
-      "bDDsDDbDDbDDdDDD",
-      "DDbDdDDdDDdDSbDd",
-      "dDDdDbDDbDdDDdDb",
-      "DbDDdDDdDDbDDdDD",
-      "DDdDbDDSdDDdDbDd",
-      "bDdDDbDdDbDDdDDb",
-      "DDbDdDDdDDsDDbDd",
-      "dDDdDbDDdDDbDDdD",
-      "DbDDsDDbDdDDdDbD",
-      "DDdDDbDDdDbDDdDD",
-      "bDDdDDdDbDDdDSbD",
-      "DDbDdDsDDdDbDDdD",
-      "dDDdDbDDbDDdDbDD",
-      "DbDDbDDdDDbDDdDb"
-    ];
-
-    function compileTex(rows) {
-      return rows.map((row) => Array.from(row, (ch) => LEGEND[ch] || LEGEND.D));
+    function triggerMaceSmash() {
+      maceCycle = 3.78;
     }
 
-    const TEX_TOP = compileTex(TEX_TOP_RAW);
-    const TEX_SIDE = compileTex(TEX_SIDE_RAW);
-    const TEX_BOT = compileTex(TEX_BOT_RAW);
+    function renderMace(dt) {
+      mTime += dt;
+      mYaw += dt * 0.90;
+      maceCycle = (maceCycle + dt) % MACE_PERIOD;
+      smashImpactAge += dt;
 
-    const B_DIST = 5.2;
-    const B_SUN_X = -0.36, B_SUN_Y = -0.80, B_SUN_Z = -0.48;
-    const B_FILL_X = 0.46, B_FILL_Y = -0.14, B_FILL_Z = -0.88;
+      // Фазы цикла: плавание -> замах -> резкий удар -> ударная волна ветра
+      let animY = Math.sin(mTime * 1.9) * 0.022;
+      let animPitch = 0.14 + Math.sin(mTime * 1.1) * 0.06;
+      let animRoll = 0.36;
+      let coreBoost = 0.0;
+      let shakeX = 0, shakeY = 0;
 
-    let bYaw = 0.65;
-    let bPitch = 0.44;
-    let bTime = 0;
+      if (maceCycle >= 3.75 && maceCycle < 4.30) {
+        const p = (maceCycle - 3.75) / 0.55;
+        const e = p * p;
+        animY -= e * 0.11;
+        animRoll = 0.36 - e * 0.24;
+        animPitch = 0.14 - e * 0.36;
+        coreBoost = e * 0.42;
+      } else if (maceCycle >= 4.30 && maceCycle < 4.46) {
+        const p = (maceCycle - 4.30) / 0.16;
+        const e = p * p * p;
+        animY = -0.11 + e * 0.20;
+        animRoll = 0.12 + e * 0.05;
+        animPitch = -0.22 + e * 0.66;
+        coreBoost = 0.42 + e * 0.35;
+        if (maceCycle + dt >= 4.46) smashImpactAge = 0;
+      } else if (maceCycle >= 4.46 && maceCycle < 5.15) {
+        if (smashImpactAge > 0.75) smashImpactAge = maceCycle - 4.46;
+        const p = (maceCycle - 4.46) / 0.69;
+        const e = easeOutCubic(p);
+        animY = 0.09 * (1 - e) + Math.sin(mTime * 1.9) * 0.022 * e;
+        animRoll = 0.17 + 0.19 * e;
+        animPitch = 0.44 * (1 - e) + 0.14 * e;
+        coreBoost = 0.55 * (1 - e);
+      }
 
-    function pickBlockColor(mat, brightness) {
-      const ramp = mat === 0 ? GRASS_RAMP : mat === 2 ? STONE_RAMP : DIRT_RAMP;
-      const idx = Math.max(0, Math.min(ramp.length - 1, Math.round(brightness * (ramp.length - 1))));
-      return ramp[idx];
-    }
+      if (smashImpactAge < 0.22) {
+        const sAmp = (1 - smashImpactAge / 0.22) * minSide * 0.014;
+        shakeX = Math.sin(mTime * 88) * sAmp;
+        shakeY = Math.cos(mTime * 97) * sAmp * 0.6;
+      }
 
-    function drawBlockShadow(cx, baseY, rx) {
-      const ry = rx * 0.23;
-      ctx.save();
-      ctx.translate(cx, baseY);
-      ctx.scale(1, ry / rx);
-      const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
-      sg.addColorStop(0, "rgba(0, 0, 0, 0.52)");
-      sg.addColorStop(0.55, "rgba(0, 0, 0, 0.22)");
-      sg.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+      const cx = W * 0.5 + shakeX;
+      const baseCy = H * 0.49;
+      const cy = baseCy + animY * minSide + shakeY;
 
-    function renderBlock(dt) {
-      bTime += dt;
-      bYaw += dt * 0.68;
-      bPitch = 0.44 + Math.sin(bTime * 0.72) * 0.09;
-      const bob = Math.sin(bTime * 1.85);
+      ctx.drawImage(bgCaches.mace, 0, 0, W, H);
 
-      const cx = W * 0.5;
-      const baseCy = H * 0.46;
-      const cy = baseCy + bob * (minSide * 0.018);
+      // Мягкая аура энергии ветра позади булавы
+      const auraR = minSide * (0.34 + coreBoost * 0.14);
+      const aura = ctx.createRadialGradient(cx, cy - minSide * 0.04, 8, cx, cy, auraR);
+      aura.addColorStop(0, `rgba(72, 198, 255, ${(0.18 + coreBoost * 0.20).toFixed(2)})`);
+      aura.addColorStop(0.5, `rgba(38, 108, 198, ${(0.08 + coreBoost * 0.08).toFixed(2)})`);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
 
-      ctx.drawImage(blockBgCanvas, 0, 0, W, H);
-
-      for (let i = 0; i < blockParticles.length; i++) {
-        const p = blockParticles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.y < -8) {
-          p.y = H + 8;
-          p.x = Math.random() * W;
-        }
-        if (p.x < -8) p.x = W + 8;
-        if (p.x > W + 8) p.x = -8;
-
-        const alpha = 0.14 + (Math.sin(bTime * 1.7 + p.phase) * 0.5 + 0.5) * 0.28;
-        ctx.fillStyle = `rgba(210,222,240,${alpha.toFixed(2)})`;
+      // Лёгкие искры ветра на фоне
+      for (let i = 0; i < maceDust.length; i++) {
+        const p = maceDust[i];
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+        const alpha = 0.14 + (Math.sin(mTime * 2.2 + p.phase) * 0.5 + 0.5) * 0.34;
+        ctx.fillStyle = `rgba(148,228,255,${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      drawBlockShadow(cx, baseCy + minSide * 0.365, minSide * (0.21 - bob * 0.022));
+      // Ударная волна (кольцо символов при Smash!)
+      if (smashImpactAge >= 0 && smashImpactAge < 0.85) {
+        const sp = smashImpactAge / 0.85;
+        const ease = easeOutCubic(sp);
+        const rx = minSide * (0.06 + ease * 0.44);
+        const ry = rx * 0.28;
+        const impactY = baseCy + minSide * 0.21;
+        const ringAlpha = (1 - sp) * 0.95;
+        const nRing = 36;
+        ctx.font = `700 ${Math.round(fontSize * 1.15)}px ${FONT_STACK}`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const rChar = sp < 0.28 ? "*" : sp < 0.58 ? "=" : "-";
+        ctx.fillStyle = `rgba(176, 240, 255, ${ringAlpha.toFixed(2)})`;
+        for (let i = 0; i < nRing; i++) {
+          const ang = (i * Math.PI * 2) / nRing + sp * 1.2;
+          ctx.fillText(
+            i % 3 === 0 ? "+" : rChar,
+            cx + Math.cos(ang) * rx,
+            impactY + Math.sin(ang) * ry
+          );
+        }
+        if (sp < 0.48) {
+          const rx2 = rx * 0.58, ry2 = rx2 * 0.28;
+          ctx.fillStyle = `rgba(255, 255, 255, ${((1 - sp / 0.48) * 0.85).toFixed(2)})`;
+          for (let i = 0; i < 20; i++) {
+            const ang = (i * Math.PI * 2) / 20 - sp * 2.0;
+            ctx.fillText("O", cx + Math.cos(ang) * rx2, impactY + Math.sin(ang) * ry2);
+          }
+        }
+      }
 
-      const cosY = Math.cos(bYaw), sinY = Math.sin(bYaw);
-      const cosP = Math.cos(bPitch), sinP = Math.sin(bPitch);
+      // Матрица поворота R = Rx(pitch) * Rz(roll) * Ry(yaw)
+      const cY = Math.cos(mYaw), sY = Math.sin(mYaw);
+      const cR = Math.cos(animRoll), sR = Math.sin(animRoll);
+      const cP = Math.cos(animPitch), sP = Math.sin(animPitch);
 
-      const owz = -B_DIST;
-      const oly = owz * sinP;
-      const oz1 = owz * cosP;
-      const olx = -oz1 * sinY;
-      const olz = oz1 * cosY;
+      const m00 = cY * cR,                   m01 = -sR,     m02 = sY * cR;
+      const m10 = cY * sR * cP + sY * sP,    m11 = cR * cP, m12 = sY * sR * cP - cY * sP;
+      const m20 = cY * sR * sP - sY * cP,    m21 = cR * sP, m22 = sY * sR * sP + cY * cP;
 
+      // Разделяем вихревые символы вокруг Breeze Rod на задние и передние
+      const backWind = [], frontWind = [];
+      for (let i = 0; i < WIND_SWIRLS.length; i++) {
+        const w = WIND_SWIRLS[i];
+        const a = w.angle + mTime * w.speed + coreBoost * 2.4;
+        const lx = Math.cos(a) * w.r;
+        const ly = w.yBase + Math.sin(mTime * 1.9 + w.phase) * 0.06;
+        const lz = Math.sin(a) * w.r;
+        const wx = m00 * lx + m01 * ly + m02 * lz;
+        const wy = m10 * lx + m11 * ly + m12 * lz;
+        const wz = m20 * lx + m21 * ly + m22 * lz + M_DIST;
+        const item = {
+          sx: cx + (wx * maceFocal) / wz,
+          sy: cy + (wy * maceFocal) / wz,
+          ch: w.ch,
+          alpha: 0.35 + (Math.sin(mTime * 3 + w.phase) * 0.5 + 0.5) * 0.5 + coreBoost * 0.2
+        };
+        if (wz > M_DIST) backWind.push(item); else frontWind.push(item);
+      }
+
+      ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+      for (let i = 0; i < backWind.length; i++) {
+        const w = backWind[i];
+        ctx.fillStyle = `rgba(116,214,255,${Math.min(1, w.alpha * 0.65).toFixed(2)})`;
+        ctx.fillText(w.ch, w.sx, w.sy);
+      }
+
+      // Позиция камеры в локальных координатах булавы (R^T * [0, 0, -M_DIST])
+      const olx = -M_DIST * m20;
+      const oly = -M_DIST * m21;
+      const olz = -M_DIST * m22;
+
+      // Экранный bounding box булавы
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (let sx = -1; sx <= 1; sx += 2) {
+        const lx = sx * 0.37;
         for (let sy = -1; sy <= 1; sy += 2) {
+          const ly = sy < 0 ? -1.06 : 1.12;
           for (let sz = -1; sz <= 1; sz += 2) {
-            const x1 = sx * cosY + sz * sinY;
-            const z1 = -sx * sinY + sz * cosY;
-            const wy = sy * cosP - z1 * sinP;
-            const wz = sy * sinP + z1 * cosP + B_DIST;
-            const px = (x1 * blockFocal) / wz;
-            const py = (wy * blockFocal) / wz;
-            if (px < minX) minX = px;
-            if (px > maxX) maxX = px;
-            if (py < minY) minY = py;
-            if (py > maxY) maxY = py;
+            const lz = sz * 0.37;
+            const wx = m00 * lx + m01 * ly + m02 * lz;
+            const wy = m10 * lx + m11 * ly + m12 * lz;
+            const wz = m20 * lx + m21 * ly + m22 * lz + M_DIST;
+            const px = (wx * maceFocal) / wz;
+            const py = (wy * maceFocal) / wz;
+            if (px < minX) minX = px; if (px > maxX) maxX = px;
+            if (py < minY) minY = py; if (py > maxY) maxY = py;
           }
         }
       }
@@ -1013,143 +1845,462 @@
       const minGY = Math.floor(minY / cellH) - 1;
       const maxGY = Math.ceil(maxY / cellH) + 1;
 
-      ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
+      const maxChar = MACE_CHARS.length - 1;
       let lastColor = "";
-      const maxCharIdx = BLOCK_CHARS.length - 1;
+      const swirlShift = mTime * 3.8;
 
       for (let gy = minGY; gy <= maxGY; gy++) {
         const syScreen = gy * cellH;
-        const dwy = syScreen / blockFocal;
-        const dy1 = dwy * cosP + sinP;
-        const dz1 = -dwy * sinP + cosP;
+        const dwy = syScreen / maceFocal;
         const drawY = cy + syScreen;
 
         for (let gx = minGX; gx <= maxGX; gx++) {
           const sxScreen = gx * cellW;
-          const dwx = sxScreen / blockFocal;
+          const dwx = sxScreen / maceFocal;
 
-          const dlx = dwx * cosY - dz1 * sinY;
-          const dly = dy1;
-          const dlz = dwx * sinY + dz1 * cosY;
+          const dlx = m00 * dwx + m10 * dwy + m20;
+          const dly = m01 * dwx + m11 * dwy + m21;
+          const dlz = m02 * dwx + m12 * dwy + m22;
 
-          let tNear = -Infinity;
-          let tFar = Infinity;
+          let bestT = Infinity;
+          let hitPart = null;
           let hitAxis = -1;
           let hitSign = 0;
 
-          if (Math.abs(dlx) < 1e-7) {
-            if (olx < -1 || olx > 1) continue;
-          } else {
-            let t1 = (-1 - olx) / dlx;
-            let t2 = (1 - olx) / dlx;
-            let sign = -1;
-            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sign = 1; }
-            if (t1 > tNear) { tNear = t1; hitAxis = 0; hitSign = sign; }
-            if (t2 < tFar) tFar = t2;
-            if (tNear > tFar) continue;
+          for (let pi = 0; pi < MACE_PARTS.length; pi++) {
+            const part = MACE_PARTS[pi];
+            let tNear = -Infinity, tFar = Infinity;
+            let pAxis = -1, pSign = 0;
+
+            if (Math.abs(dlx) < 1e-7) {
+              if (olx < part.x0 || olx > part.x1) continue;
+            } else {
+              let t1 = (part.x0 - olx) / dlx;
+              let t2 = (part.x1 - olx) / dlx;
+              let sg = -1;
+              if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sg = 1; }
+              if (t1 > tNear) { tNear = t1; pAxis = 0; pSign = sg; }
+              if (t2 < tFar) tFar = t2;
+              if (tNear > tFar) continue;
+            }
+
+            if (Math.abs(dly) < 1e-7) {
+              if (oly < part.y0 || oly > part.y1) continue;
+            } else {
+              let t1 = (part.y0 - oly) / dly;
+              let t2 = (part.y1 - oly) / dly;
+              let sg = -1;
+              if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sg = 1; }
+              if (t1 > tNear) { tNear = t1; pAxis = 1; pSign = sg; }
+              if (t2 < tFar) tFar = t2;
+              if (tNear > tFar) continue;
+            }
+
+            if (Math.abs(dlz) < 1e-7) {
+              if (olz < part.z0 || olz > part.z1) continue;
+            } else {
+              let t1 = (part.z0 - olz) / dlz;
+              let t2 = (part.z1 - olz) / dlz;
+              let sg = -1;
+              if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sg = 1; }
+              if (t1 > tNear) { tNear = t1; pAxis = 2; pSign = sg; }
+              if (t2 < tFar) tFar = t2;
+              if (tNear > tFar) continue;
+            }
+
+            if (pAxis !== -1 && tNear > 0 && tNear < bestT) {
+              bestT = tNear; hitPart = part; hitAxis = pAxis; hitSign = pSign;
+            }
           }
 
-          if (Math.abs(dly) < 1e-7) {
-            if (oly < -1 || oly > 1) continue;
+          if (!hitPart) continue;
+
+          const hx = olx + dlx * bestT;
+          const hy = oly + dly * bestT;
+          const hz = olz + dlz * bestT;
+
+          let u, v, lnx = 0, lny = 0, lnz = 0;
+          if (hitAxis === 0) {
+            lnx = hitSign;
+            u = (hz - hitPart.z0) * hitPart.invDz;
+            v = (hy - hitPart.y0) * hitPart.invDy;
+          } else if (hitAxis === 1) {
+            lny = hitSign;
+            u = (hx - hitPart.x0) * hitPart.invDx;
+            v = (hz - hitPart.z0) * hitPart.invDz;
           } else {
-            let t1 = (-1 - oly) / dly;
-            let t2 = (1 - oly) / dly;
-            let sign = -1;
-            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sign = 1; }
-            if (t1 > tNear) { tNear = t1; hitAxis = 1; hitSign = sign; }
-            if (t2 < tFar) tFar = t2;
-            if (tNear > tFar) continue;
+            lnz = hitSign;
+            u = (hx - hitPart.x0) * hitPart.invDx;
+            v = (hy - hitPart.y0) * hitPart.invDy;
+          }
+          if (u < 0) u = 0; else if (u > 1) u = 1;
+          if (v < 0) v = 0; else if (v > 1) v = 1;
+
+          let rampIdx = 1;
+          let matVar = 0;
+          if (hitPart.mat === 0) {
+            // Heavy Core 16x16
+            const tx = Math.min(15, (u * 16) | 0);
+            const ty = Math.min(15, (v * 16) | 0);
+            rampIdx = CORE_TEX[ty][tx];
+          } else if (hitPart.mat === 2) {
+            // Боковые стальные пластины 8x8
+            const tx = Math.min(7, (u * 8) | 0);
+            const ty = Math.min(7, (v * 8) | 0);
+            rampIdx = PLATE_TEX[ty][tx];
+          } else if (hitPart.mat === 1) {
+            // Крышки Heavy Core
+            const isRim = u < 0.16 || u > 0.84 || v < 0.16 || v > 0.84;
+            rampIdx = isRim ? 2 : 1;
+          } else if (hitPart.mat === 3) {
+            // Металлические муфты и навершие
+            rampIdx = (v < 0.25 || v > 0.78) ? 2 : 0;
+          } else {
+            // Анимированный Breeze Rod
+            rampIdx = 4;
+            const wave = Math.sin(v * 18.0 + u * 5.2 - swirlShift);
+            matVar = wave * 0.24 + coreBoost * 0.35;
           }
 
-          if (Math.abs(dlz) < 1e-7) {
-            if (olz < -1 || olz > 1) continue;
-          } else {
-            let t1 = (-1 - olz) / dlz;
-            let t2 = (1 - olz) / dlz;
-            let sign = -1;
-            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sign = 1; }
-            if (t1 > tNear) { tNear = t1; hitAxis = 2; hitSign = sign; }
-            if (t2 < tFar) tFar = t2;
-            if (tNear > tFar) continue;
-          }
+          const wnx = m00 * lnx + m01 * lny + m02 * lnz;
+          const wny = m10 * lnx + m11 * lny + m12 * lnz;
+          const wnz = m20 * lnx + m21 * lny + m22 * lnz;
 
+          let sun = wnx * M_SUN_X + wny * M_SUN_Y + wnz * M_SUN_Z;
+          if (sun < 0) sun = 0;
+          let fill = wnx * M_FILL_X + wny * M_FILL_Y + wnz * M_FILL_Z;
+          if (fill < 0) fill = 0;
+
+          const isEdge = u < 0.09 || u > 0.91 || v < 0.09 || v > 0.91;
+          let b = 0.34 + sun * 0.56 + fill * 0.18 + matVar;
+          if (isEdge && hitPart.mat <= 2) b += 0.14;
+          if (rampIdx === 3) b = Math.min(1, b + 0.38 + coreBoost * 0.45);
+          if (b < 0.12) b = 0.12; else if (b > 1) b = 1;
+
+          const ramp = MACE_RAMPS[rampIdx];
+          const color = ramp[Math.min(11, Math.max(0, Math.round(b * 11)))];
+          if (color !== lastColor) { ctx.fillStyle = color; lastColor = color; }
+
+          const chIdx = Math.min(maxChar, Math.max(0, Math.round(b * maxChar)));
+          ctx.fillText(MACE_CHARS[chIdx], cx + sxScreen, drawY);
+        }
+      }
+
+      // Передние вихри ветра поверх рукояти
+      for (let i = 0; i < frontWind.length; i++) {
+        const w = frontWind[i];
+        ctx.fillStyle = `rgba(186,242,255,${Math.min(1, w.alpha).toFixed(2)})`;
+        ctx.fillText(w.ch, w.sx, w.sy);
+      }
+    }
+
+    // =========================================================================
+    // Рендер Antigravity
+    // =========================================================================
+    const AG_DIST = 3.55;
+    const AG_SUN_X = -0.36, AG_SUN_Y = -0.78, AG_SUN_Z = -0.51;
+    const AG_FILL_X = 0.50, AG_FILL_Y = -0.14, AG_FILL_Z = -0.85;
+    const AG_H_LEN = Math.hypot(AG_SUN_X, AG_SUN_Y, AG_SUN_Z - 1);
+    const AG_HX = AG_SUN_X / AG_H_LEN, AG_HY = AG_SUN_Y / AG_H_LEN, AG_HZ = (AG_SUN_Z - 1) / AG_H_LEN;
+    let agYaw = 0.25, agPitch = 0.16, agTime = 0;
+
+    function renderAntigravity(dt) {
+      agTime += dt;
+      agYaw += dt * 0.72;
+      agPitch = 0.18 + Math.sin(agTime * 0.85) * 0.14;
+      const cx = W * 0.5;
+      const cy = H * 0.49 + Math.sin(agTime * 1.9) * (minSide * 0.024);
+
+      ctx.drawImage(bgCaches.antigravity, 0, 0, W, H);
+
+      const auraR = minSide * 0.36 * (0.94 + Math.sin(agTime * 1.7) * 0.06);
+      const aura = ctx.createRadialGradient(cx, cy + minSide * 0.04, 8, cx, cy, auraR);
+      aura.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+      aura.addColorStop(0.45, "rgba(74, 222, 128, 0.06)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < agParticles.length; i++) {
+        const p = agParticles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y < -12) { p.y = H + 12; p.x = Math.random() * W; }
+        if (p.x < -12) p.x = W + 12;
+        if (p.x > W + 12) p.x = -12;
+        const alpha = 0.16 + (Math.sin(agTime * 2.2 + p.phase) * 0.5 + 0.5) * 0.44;
+        ctx.fillStyle = `rgba(${p.rgb},${alpha.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const cosY = Math.cos(agYaw), sinY = Math.sin(agYaw);
+      const cosP = Math.cos(agPitch), sinP = Math.sin(agPitch);
+      const owz = -AG_DIST, oly = owz * sinP, oz1 = owz * cosP;
+      const olx = -oz1 * sinY, olz = oz1 * cosY;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let sx = -1; sx <= 1; sx += 2) {
+        for (let sy = -1; sy <= 1; sy += 2) {
+          for (let sz = -1; sz <= 1; sz += 2) {
+            const lx = sx * AG_BOX_X, ly = sy * AG_BOX_Y, lz = sz * AG_BOX_Z;
+            const x1 = lx * cosY + lz * sinY, z1 = -lx * sinY + lz * cosY;
+            const wy = ly * cosP - z1 * sinP, wz = ly * sinP + z1 * cosP + AG_DIST;
+            const px = (x1 * agFocal) / wz, py = (wy * agFocal) / wz;
+            if (px < minX) minX = px; if (px > maxX) maxX = px;
+            if (py < minY) minY = py; if (py > maxY) maxY = py;
+          }
+        }
+      }
+
+      const minGX = Math.floor(minX / cellW) - 1, maxGX = Math.ceil(maxX / cellW) + 1;
+      const minGY = Math.floor(minY / cellH) - 1, maxGY = Math.ceil(maxY / cellH) + 1;
+      ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+      let lastLutIdx = -1;
+      const maxChar = AG_CHARS.length - 1, eps = 0.009, shimmerPhase = agTime * 1.6;
+      for (let gy = minGY; gy <= maxGY; gy++) {
+        const syScreen = gy * cellH, dwy = syScreen / agFocal;
+        const dy1 = dwy * cosP + sinP, dz1 = -dwy * sinP + cosP, drawY = cy + syScreen;
+        for (let gx = minGX; gx <= maxGX; gx++) {
+          const sxScreen = gx * cellW, dwx = sxScreen / agFocal;
+          let dlx = dwx * cosY - dz1 * sinY, dly = dy1, dlz = dwx * sinY + dz1 * cosY;
+          const invLen = 1 / Math.hypot(dlx, dly, dlz);
+          dlx *= invLen; dly *= invLen; dlz *= invLen;
+
+          let tNear = -Infinity, tFar = Infinity;
+          if (Math.abs(dlx) < 1e-7) { if (olx < -AG_BOX_X || olx > AG_BOX_X) continue; }
+          else {
+            let t1 = (-AG_BOX_X - olx) / dlx, t2 = (AG_BOX_X - olx) / dlx;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+            if (t1 > tNear) tNear = t1; if (t2 < tFar) tFar = t2; if (tNear > tFar) continue;
+          }
+          if (Math.abs(dly) < 1e-7) { if (oly < -AG_BOX_Y || oly > AG_BOX_Y) continue; }
+          else {
+            let t1 = (-AG_BOX_Y - oly) / dly, t2 = (AG_BOX_Y - oly) / dly;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+            if (t1 > tNear) tNear = t1; if (t2 < tFar) tFar = t2; if (tNear > tFar) continue;
+          }
+          if (Math.abs(dlz) < 1e-7) { if (olz < -AG_BOX_Z || olz > AG_BOX_Z) continue; }
+          else {
+            let t1 = (-AG_BOX_Z - olz) / dlz, t2 = (AG_BOX_Z - olz) / dlz;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+            if (t1 > tNear) tNear = t1; if (t2 < tFar) tFar = t2; if (tNear > tFar) continue;
+          }
+          if (tFar <= 0) continue;
+
+          let t = tNear > 0 ? tNear : 0, hit = false, hx = 0, hy = 0, hz = 0;
+          for (let step = 0; step < 20; step++) {
+            hx = olx + dlx * t; hy = oly + dly * t; hz = olz + dlz * t;
+            const d = mapArch(hx, hy, hz);
+            if (d < 0.012) { hit = true; break; }
+            t += d * 0.96; if (t > tFar) break;
+          }
+          if (!hit) continue;
+
+          sampleArch2D(hx, hy);
+          const hitS = agSampledS;
+          const lnx = mapArch(hx + eps, hy, hz) - mapArch(hx - eps, hy, hz);
+          const lny = mapArch(hx, hy + eps, hz) - mapArch(hx, hy - eps, hz);
+          const lnz = mapArch(hx, hy, hz + eps) - mapArch(hx, hy, hz - eps);
+          const nl = Math.hypot(lnx, lny, lnz) || 1;
+          const nnx = lnx / nl, nny = lny / nl, nnz = lnz / nl;
+          const nx1 = nnx * cosY + nnz * sinY, nz1 = -nnx * sinY + nnz * cosY;
+          const wnx = nx1, wny = nny * cosP - nz1 * sinP, wnz = nny * sinP + nz1 * cosP;
+
+          const sun = Math.max(0, wnx * AG_SUN_X + wny * AG_SUN_Y + wnz * AG_SUN_Z);
+          const fill = Math.max(0, wnx * AG_FILL_X + wny * AG_FILL_Y + wnz * AG_FILL_Z);
+          const spec = Math.pow(Math.max(0, wnx * AG_HX + wny * AG_HY + wnz * AG_HZ), 14);
+          const rimVal = Math.max(0, 1 + wnz);
+          const uWave = Math.max(0, Math.min(1, hitS + 0.08 * Math.sin(shimmerPhase - hitS * 3.4)));
+          let b = 0.24 + sun * 0.56 + fill * 0.16 + spec * 0.65 + rimVal * rimVal * 0.28;
+          if (b > 1) b = 1;
+
+          const lutIdx = Math.round(uWave * (AG_U_STEPS - 1)) * AG_B_STEPS + Math.round(b * (AG_B_STEPS - 1));
+          if (lutIdx !== lastLutIdx) { ctx.fillStyle = AG_COLOR_LUT[lutIdx]; lastLutIdx = lutIdx; }
+          ctx.fillText(AG_CHARS[Math.round(b * maxChar)], cx + sxScreen, drawY);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Рендер 3D Minecraft блока
+    // =========================================================================
+    const BLOCK_CHARS = ":=+*#%@";
+    const GRASS_RAMP = makeRamp([[48, 130, 38], [90, 200, 60], [148, 240, 88], [218, 255, 174]], 16);
+    const DIRT_RAMP  = makeRamp([[82, 50, 30], [138, 90, 56], [190, 130, 84], [238, 188, 142]], 16);
+    const STONE_RAMP = makeRamp([[108, 114, 124], [158, 166, 178], [220, 226, 236]], 12);
+    const LEGEND = {
+      g: { mat: 0, v: -0.11 }, G: { mat: 0, v: 0 }, l: { mat: 0, v: 0.09 }, L: { mat: 0, v: 0.17 },
+      o: { mat: 1, v: -0.20 }, d: { mat: 1, v: -0.10 }, D: { mat: 1, v: 0 }, b: { mat: 1, v: 0.10 },
+      s: { mat: 2, v: 0.02 }, S: { mat: 2, v: 0.14 }
+    };
+    const TEX_TOP = [
+      "GlGggLGgGlGggLGg","gLGlGGgLlGgLGGgL","GGgLlGgGGlGGgLlG","lGgGGglGGgLlGgGG",
+      "GgGlGGgLlGgGGglG","LGGgLlGggGlGGgLG","gLlGgGGglGGLgLlG","GGgGGgLGGgGGgGGl",
+      "GlGGgLlGgLlGgGGg","gLglGGgGGgGGlGGL","GGgGGglGGLgLlGgG","lGgLlGgGGgGGgLGl",
+      "GgGGgLGlGGgLlGgG","LGlGgGGgLlGgGGgl","gGGgLlGgGGgLGlGG","lGgGGlGGlGgGGgLl"
+    ].map((r) => Array.from(r, (ch) => LEGEND[ch] || LEGEND.D));
+    const TEX_SIDE = [
+      "GlGglGGgLGlGgGLg","gLGGgLlGgGGlGGgl","GGgLGGglGGgLlGGG","lGgogLGGgoGlGglG",
+      "oGoDoGlGoDoGLoGo","DobdDoGoDbdogDob","dDbDsDoDbDdbodDD","DbdDDDbDdDbDDSbD",
+      "bDDsbDdDDDbDbDDd","DDdDDDbDdDbsDDbD","dDbDDdDsbDDdDDdD","DbDDbDdDDbDDSbDb",
+      "DDdDbsDDdDDbDDdD","bDDdDDbDdDsbDDbD","DDsbDDdDbDDdDbdD","dDDbDDdDDbDdDDsb"
+    ].map((r) => Array.from(r, (ch) => LEGEND[ch] || LEGEND.D));
+    const TEX_BOT = [
+      "dDbDDbDdDbsDDbDd","DDdDDdDbDDdDDdDb","bDDsDDbDDbDDdDDD","DDbDdDDdDDdDSbDd",
+      "dDDdDbDDbDdDDdDb","DbDDdDDdDDbDDdDD","DDdDbDDSdDDdDbDd","bDdDDbDdDbDDdDDb",
+      "DDbDdDDdDDsDDbDd","dDDdDbDDdDDbDDdD","DbDDsDDbDdDDdDbD","DDdDDbDDdDbDDdDD",
+      "bDDdDDdDbDDdDSbD","DDbDdDsDDdDbDDdD","dDDdDbDDbDDdDbDD","DbDDbDDdDDbDDdDb"
+    ].map((r) => Array.from(r, (ch) => LEGEND[ch] || LEGEND.D));
+
+    const B_DIST = 5.2, B_SUN_X = -0.36, B_SUN_Y = -0.80, B_SUN_Z = -0.48;
+    const B_FILL_X = 0.46, B_FILL_Y = -0.14, B_FILL_Z = -0.88;
+    let bYaw = 0.65, bPitch = 0.44, bTime = 0;
+
+    function pickBlockColor(mat, brightness) {
+      const ramp = mat === 0 ? GRASS_RAMP : mat === 2 ? STONE_RAMP : DIRT_RAMP;
+      return ramp[Math.max(0, Math.min(ramp.length - 1, Math.round(brightness * (ramp.length - 1))))];
+    }
+
+    function renderBlock(dt) {
+      bTime += dt;
+      bYaw += dt * 0.68;
+      bPitch = 0.44 + Math.sin(bTime * 0.72) * 0.09;
+      const bob = Math.sin(bTime * 1.85);
+      const cx = W * 0.5, baseCy = H * 0.46, cy = baseCy + bob * (minSide * 0.018);
+
+      ctx.drawImage(bgCaches.block, 0, 0, W, H);
+      for (let i = 0; i < blockParticles.length; i++) {
+        const p = blockParticles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
+        if (p.x < -8) p.x = W + 8;
+        if (p.x > W + 8) p.x = -8;
+        const alpha = 0.14 + (Math.sin(bTime * 1.7 + p.phase) * 0.5 + 0.5) * 0.28;
+        ctx.fillStyle = `rgba(210,222,240,${alpha.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const rxSh = minSide * (0.21 - bob * 0.022);
+      ctx.save();
+      ctx.translate(cx, baseCy + minSide * 0.365);
+      ctx.scale(1, 0.23);
+      const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, rxSh);
+      sg.addColorStop(0, "rgba(0,0,0,0.52)");
+      sg.addColorStop(0.55, "rgba(0,0,0,0.22)");
+      sg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(0, 0, rxSh, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      const cosY = Math.cos(bYaw), sinY = Math.sin(bYaw);
+      const cosP = Math.cos(bPitch), sinP = Math.sin(bPitch);
+      const owz = -B_DIST, oly = owz * sinP, oz1 = owz * cosP, olx = -oz1 * sinY, olz = oz1 * cosY;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let sx = -1; sx <= 1; sx += 2) {
+        for (let sy = -1; sy <= 1; sy += 2) {
+          for (let sz = -1; sz <= 1; sz += 2) {
+            const x1 = sx * cosY + sz * sinY, z1 = -sx * sinY + sz * cosY;
+            const wy = sy * cosP - z1 * sinP, wz = sy * sinP + z1 * cosP + B_DIST;
+            const px = (x1 * blockFocal) / wz, py = (wy * blockFocal) / wz;
+            if (px < minX) minX = px; if (px > maxX) maxX = px;
+            if (py < minY) minY = py; if (py > maxY) maxY = py;
+          }
+        }
+      }
+
+      const minGX = Math.floor(minX / cellW) - 1, maxGX = Math.ceil(maxX / cellW) + 1;
+      const minGY = Math.floor(minY / cellH) - 1, maxGY = Math.ceil(maxY / cellH) + 1;
+      ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      let lastColor = "";
+      const maxCharIdx = BLOCK_CHARS.length - 1;
+
+      for (let gy = minGY; gy <= maxGY; gy++) {
+        const syScreen = gy * cellH, dwy = syScreen / blockFocal;
+        const dy1 = dwy * cosP + sinP, dz1 = -dwy * sinP + cosP, drawY = cy + syScreen;
+        for (let gx = minGX; gx <= maxGX; gx++) {
+          const sxScreen = gx * cellW, dwx = sxScreen / blockFocal;
+          const dlx = dwx * cosY - dz1 * sinY, dly = dy1, dlz = dwx * sinY + dz1 * cosY;
+          let tNear = -Infinity, tFar = Infinity, hitAxis = -1, hitSign = 0;
+
+          if (Math.abs(dlx) < 1e-7) { if (olx < -1 || olx > 1) continue; }
+          else {
+            let t1 = (-1 - olx) / dlx, t2 = (1 - olx) / dlx, sg = -1;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sg = 1; }
+            if (t1 > tNear) { tNear = t1; hitAxis = 0; hitSign = sg; }
+            if (t2 < tFar) tFar = t2; if (tNear > tFar) continue;
+          }
+          if (Math.abs(dly) < 1e-7) { if (oly < -1 || oly > 1) continue; }
+          else {
+            let t1 = (-1 - oly) / dly, t2 = (1 - oly) / dly, sg = -1;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sg = 1; }
+            if (t1 > tNear) { tNear = t1; hitAxis = 1; hitSign = sg; }
+            if (t2 < tFar) tFar = t2; if (tNear > tFar) continue;
+          }
+          if (Math.abs(dlz) < 1e-7) { if (olz < -1 || olz > 1) continue; }
+          else {
+            let t1 = (-1 - olz) / dlz, t2 = (1 - olz) / dlz, sg = -1;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sg = 1; }
+            if (t1 > tNear) { tNear = t1; hitAxis = 2; hitSign = sg; }
+            if (t2 < tFar) tFar = t2; if (tNear > tFar) continue;
+          }
           if (hitAxis === -1 || tFar <= 0) continue;
 
-          const hx = olx + dlx * tNear;
-          const hy = oly + dly * tNear;
-          const hz = olz + dlz * tNear;
-
+          const hx = olx + dlx * tNear, hy = oly + dly * tNear, hz = olz + dlz * tNear;
           let u, v, tex, lnx = 0, lny = 0, lnz = 0;
-          if (hitAxis === 1) {
-            lny = hitSign;
-            if (hitSign === -1) {
-              u = hx; v = -hz; tex = TEX_TOP;
-            } else {
-              u = hx; v = hz;  tex = TEX_BOT;
-            }
-          } else if (hitAxis === 2) {
-            lnz = hitSign;
-            u = hitSign === -1 ? hx : -hx;
-            v = hy;
-            tex = TEX_SIDE;
-          } else {
-            lnx = hitSign;
-            u = hitSign === 1 ? hz : -hz;
-            v = hy;
-            tex = TEX_SIDE;
-          }
+          if (hitAxis === 1) { lny = hitSign; u = hx; v = hitSign === -1 ? -hz : hz; tex = hitSign === -1 ? TEX_TOP : TEX_BOT; }
+          else if (hitAxis === 2) { lnz = hitSign; u = hitSign === -1 ? hx : -hx; v = hy; tex = TEX_SIDE; }
+          else { lnx = hitSign; u = hitSign === 1 ? hz : -hz; v = hy; tex = TEX_SIDE; }
 
-          const tx = Math.min(15, Math.max(0, Math.floor((u + 1) * 8)));
-          const ty = Math.min(15, Math.max(0, Math.floor((v + 1) * 8)));
-          const cell = tex[ty][tx];
-
-          const nx1 = lnx * cosY + lnz * sinY;
-          const nz1 = -lnx * sinY + lnz * cosY;
-          const wnx = nx1;
-          const wny = lny * cosP - nz1 * sinP;
-          const wnz = lny * sinP + nz1 * cosP;
-
+          const cell = tex[Math.min(15, Math.max(0, Math.floor((v + 1) * 8)))][Math.min(15, Math.max(0, Math.floor((u + 1) * 8)))];
+          const nx1 = lnx * cosY + lnz * sinY, nz1 = -lnx * sinY + lnz * cosY;
+          const wnx = nx1, wny = lny * cosP - nz1 * sinP, wnz = lny * sinP + nz1 * cosP;
           const sun = Math.max(0, wnx * B_SUN_X + wny * B_SUN_Y + wnz * B_SUN_Z);
           const fill = Math.max(0, wnx * B_FILL_X + wny * B_FILL_Y + wnz * B_FILL_Z);
-
-          const edgeDist = Math.max(Math.abs(u), Math.abs(v));
-          const isBorder = edgeDist > 0.91;
+          const isBorder = Math.max(Math.abs(u), Math.abs(v)) > 0.91;
           const isCorner = Math.abs(u) > 0.87 && Math.abs(v) > 0.87;
-
-          let brightness = 0.42 + sun * 0.50 + fill * 0.14 + cell.v;
-          if (isCorner) brightness += 0.16;
-          else if (isBorder) brightness += 0.10;
+          let brightness = 0.42 + sun * 0.50 + fill * 0.14 + cell.v + (isCorner ? 0.16 : isBorder ? 0.10 : 0);
           brightness = Math.max(0.18, Math.min(1, brightness));
 
           const color = pickBlockColor(cell.mat, brightness);
-          if (color !== lastColor) {
-            ctx.fillStyle = color;
-            lastColor = color;
-          }
-
+          if (color !== lastColor) { ctx.fillStyle = color; lastColor = color; }
           let chIdx = Math.round(brightness * maxCharIdx);
           if (isBorder && chIdx < maxCharIdx - 1) chIdx = maxCharIdx - 1;
           if (isCorner) chIdx = maxCharIdx;
-
           ctx.fillText(BLOCK_CHARS[chIdx], cx + sxScreen, drawY);
         }
       }
     }
 
-    // === Загальний цикл + лічильник FPS ===
-    let lastTs = 0;
-    let fpsLastTs = 0;
-    let fpsFrames = 0;
+    // =========================================================================
+    // Общий цикл рендера (без лимита FPS / VSync)
+    // =========================================================================
+    let lastTs = 0, fpsLastTs = 0, fpsFrames = 0;
+    let timerId = null, rafId = null;
 
-    function loop(ts) {
-      if (!lastTs) {
-        lastTs = ts;
-        fpsLastTs = ts;
-      }
+    function stopLoop() {
+      if (timerId !== null) { clearTimeout(timerId); timerId = null; }
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    }
 
+    function scheduleNext() {
+      if (fpsUncapped) timerId = setTimeout(loop, 0);
+      else rafId = requestAnimationFrame(loop);
+    }
+
+    function scheduleRestart() {
+      stopLoop();
+      scheduleNext();
+    }
+
+    function loop() {
+      timerId = null;
+      rafId = null;
+
+      const ts = performance.now();
+      if (!lastTs) { lastTs = ts; fpsLastTs = ts; }
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
 
@@ -1158,22 +2309,30 @@
       if (fpsDelta >= 300) {
         const fps = Math.round((fpsFrames * 1000) / fpsDelta);
         fpsBadge.textContent = `${fps} FPS`;
-        fpsBadge.classList.toggle("fps-mid", fps >= 30 && fps < 50);
+        fpsBadge.classList.toggle("fps-mid", fps >= 30 && fps < 55);
         fpsBadge.classList.toggle("fps-low", fps < 30);
         fpsFrames = 0;
         fpsLastTs = ts;
       }
 
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+
       if (activeScene === "flower") {
-        renderFlower(dt);
+        if (activeFlowerVar === "rose_stem") renderStemFlower(dt);
+        else renderBloomFlower(dt, activeFlowerVar);
+      } else if (activeScene === "mace") {
+        renderMace(dt);
+      } else if (activeScene === "antigravity") {
+        renderAntigravity(dt);
       } else {
         renderBlock(dt);
       }
 
-      requestAnimationFrame(loop);
+      scheduleNext();
     }
 
-    requestAnimationFrame(loop);
+    scheduleNext();
   </script>
 </body>
 </html>
