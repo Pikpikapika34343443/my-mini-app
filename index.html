@@ -3,18 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minecraft блок</title>
+  <title>Minecraft блок із символів</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-    }
-
-    :root {
-      --size: min(44vw, 44vh, 210px);
-      --half: calc(var(--size) / 2);
     }
 
     body {
@@ -24,56 +19,32 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: var(--tg-theme-bg-color, #121218);
-      perspective: 900px;
+      background: #0b0e13;
     }
 
-    .scene {
-      width: var(--size);
-      height: var(--size);
-      transform-style: preserve-3d;
-      animation: spin 7s linear infinite;
+    #ascii {
+      font-family: "Courier New", Courier, monospace;
+      font-size: clamp(7px, 2.2vw, 13px);
+      line-height: 0.9;
+      letter-spacing: 1px;
+      font-weight: bold;
+      white-space: pre;
+      user-select: none;
+      text-align: center;
+      filter: drop-shadow(0 0 18px rgba(106, 184, 68, 0.35));
     }
 
-    .face {
-      position: absolute;
-      width: var(--size);
-      height: var(--size);
-      background-size: 100% 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      backface-visibility: hidden;
-    }
+    .g1 { color: #7dff59; text-shadow: 0 0 8px rgba(125, 255, 89, 0.85); }
+    .g2 { color: #54d13b; text-shadow: 0 0 6px rgba(84, 209, 59, 0.7); }
+    .g3 { color: #369c28; text-shadow: 0 0 5px rgba(54, 156, 40, 0.55); }
 
-    .front  { transform: translateZ(var(--half)); }
-    .back   { transform: rotateY(180deg) translateZ(var(--half)); }
-    .right  { transform: rotateY(90deg) translateZ(var(--half)); filter: brightness(0.88); }
-    .left   { transform: rotateY(-90deg) translateZ(var(--half)); filter: brightness(0.82); }
-    .top    { transform: rotateX(90deg) translateZ(var(--half)); filter: brightness(1.06); }
-    .bottom { transform: rotateX(-90deg) translateZ(var(--half)); filter: brightness(0.62); }
-
-    @keyframes spin {
-      0% {
-        transform: rotateX(-24deg) rotateY(0deg);
-      }
-      50% {
-        transform: rotateX(-16deg) rotateY(180deg);
-      }
-      100% {
-        transform: rotateX(-24deg) rotateY(360deg);
-      }
-    }
+    .d1 { color: #c78d5e; text-shadow: 0 0 6px rgba(199, 141, 94, 0.45); }
+    .d2 { color: #9c6841; text-shadow: 0 0 4px rgba(156, 104, 65, 0.35); }
+    .d3 { color: #6e472c; }
   </style>
 </head>
 <body>
-  <div class="scene" id="block">
-    <div class="face front" data-type="side"></div>
-    <div class="face back" data-type="side"></div>
-    <div class="face right" data-type="side"></div>
-    <div class="face left" data-type="side"></div>
-    <div class="face top" data-type="top"></div>
-    <div class="face bottom" data-type="bottom"></div>
-  </div>
+  <pre id="ascii"></pre>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -82,58 +53,140 @@
       tg.expand();
     }
 
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
+    const pre = document.getElementById("ascii");
+
+    const width = 56;
+    const height = 34;
+    const cubeSize = 11;
+    const distance = 42;
+    const k1 = 36;
+
+    let A = 0.5;
+    let B = 0.0;
+    let C = 0.0;
+
+    function project(x, y, z) {
+      const sinA = Math.sin(A), cosA = Math.cos(A);
+      const sinB = Math.sin(B), cosB = Math.cos(B);
+      const sinC = Math.sin(C), cosC = Math.cos(C);
+
+      const rx = y * sinA * sinB * cosC - z * cosA * sinB * cosC +
+                 y * cosA * sinC + z * sinA * sinC + x * cosB * cosC;
+      const ry = y * cosA * cosC + z * sinA * cosC -
+                 y * sinA * sinB * sinC + z * cosA * sinB * sinC - x * cosB * sinC;
+      const rz = z * cosA * cosB - y * sinA * sinB + x * sinB + distance;
+
+      const ooz = 1 / rz;
+      const xp = Math.floor(width / 2 + k1 * ooz * rx * 1.15);
+      const yp = Math.floor(height / 2 + k1 * ooz * ry * 0.85);
+      return { xp, yp, ooz, rz };
     }
 
-    const grassPalette = ["#5ea83b", "#4f962f", "#6ab844", "#448327", "#73c24b"];
-    const dirtPalette  = ["#866043", "#79553a", "#966c4a", "#6e4c32", "#a07552"];
-    const stoneDot     = "#7f7f7f";
+    function getFaceChar(u, v, face, shade) {
+      // u, v у діапазоні [-1, 1]
+      const nu = Math.floor((u + 1) * 4);
+      const nv = Math.floor((v + 1) * 4);
+      const noise = ((nu * 13 + nv * 7) % 5) / 5;
 
-    function makeTexture(type) {
-      const size = 16;
-      const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
+      let isGrass = false;
+      if (face === "top") {
+        isGrass = true;
+      } else if (face === "bottom") {
+        isGrass = false;
+      } else {
+        // Бокова грань: нерівна зелена трава зверху
+        const edge = -0.35 + ((nu * 3) % 3) * 0.14;
+        isGrass = v < edge;
+      }
 
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          let color;
+      if (isGrass) {
+        if (shade > 0.65) return { ch: "@", cls: "g1" };
+        if (shade > 0.35) return { ch: noise > 0.5 ? "#" : "*", cls: "g2" };
+        return { ch: noise > 0.4 ? "+" : ":", cls: "g3" };
+      } else {
+        if (shade > 0.65) return { ch: "#", cls: "d1" };
+        if (shade > 0.35) return { ch: noise > 0.5 ? "%" : "=", cls: "d2" };
+        return { ch: noise > 0.4 ? "-" : ".", cls: "d3" };
+      }
+    }
 
-          if (type === "top") {
-            color = pick(grassPalette);
-          } else if (type === "bottom") {
-            color = Math.random() < 0.04 ? stoneDot : pick(dirtPalette);
-          } else {
-            // Бокова грань: нерівна зелена трава зверху і земля знизу
-            const grassDepth = 3 + ((x * 5 + (x % 3)) % 3);
-            if (y < grassDepth) {
-              color = pick(grassPalette);
-            } else if (y === grassDepth && Math.random() < 0.45) {
-              color = pick(grassPalette);
-            } else {
-              color = Math.random() < 0.04 ? stoneDot : pick(dirtPalette);
-            }
-          }
+    function plotSurface(cubeX, cubeY, cubeZ, nx, ny, nz, u, v, face, zBuf, buf, clsBuf) {
+      const { xp, yp, ooz } = project(cubeX, cubeY, cubeZ);
+      if (xp < 0 || xp >= width || yp < 0 || yp >= height) return;
 
-          ctx.fillStyle = color;
-          ctx.fillRect(x, y, 1, 1);
+      const idx = xp + yp * width;
+      if (ooz > zBuf[idx]) {
+        zBuf[idx] = ooz;
+
+        // Обертаємо нормаль для простого освітлення
+        const sinA = Math.sin(A), cosA = Math.cos(A);
+        const sinB = Math.sin(B), cosB = Math.cos(B);
+        const sinC = Math.sin(C), cosC = Math.cos(C);
+
+        const rnx = ny * sinA * sinB * cosC - nz * cosA * sinB * cosC +
+                    ny * cosA * sinC + nz * sinA * sinC + nx * cosB * cosC;
+        const rny = ny * cosA * cosC + nz * sinA * cosC -
+                    ny * sinA * sinB * sinC + nz * cosA * sinB * sinC - nx * cosB * sinC;
+        const rnz = nz * cosA * cosB - ny * sinA * sinB + nx * sinB;
+
+        const shade = Math.max(0, (rnx * -0.35 + rny * -0.65 + rnz * -0.67));
+        const { ch, cls } = getFaceChar(u, v, face, shade);
+        buf[idx] = ch;
+        clsBuf[idx] = cls;
+      }
+    }
+
+    function render() {
+      const size = width * height;
+      const zBuf = new Float32Array(size);
+      const buf = new Array(size).fill(" ");
+      const clsBuf = new Array(size).fill("");
+
+      const step = 0.7;
+      for (let i = -cubeSize; i <= cubeSize; i += step) {
+        for (let j = -cubeSize; j <= cubeSize; j += step) {
+          const u = i / cubeSize;
+          const v = j / cubeSize;
+
+          // Передня / задня
+          plotSurface(i, j, -cubeSize,  0,  0, -1, u, v, "side",   zBuf, buf, clsBuf);
+          plotSurface(-i, j, cubeSize,  0,  0,  1, u, v, "side",   zBuf, buf, clsBuf);
+          // Права / ліва
+          plotSurface(cubeSize, j, i,   1,  0,  0, u, v, "side",   zBuf, buf, clsBuf);
+          plotSurface(-cubeSize, j, -i,-1,  0,  0, u, v, "side",   zBuf, buf, clsBuf);
+          // Верх (трава) / низ (земля)
+          plotSurface(i, -cubeSize, -j, 0, -1,  0, u, v, "top",    zBuf, buf, clsBuf);
+          plotSurface(i, cubeSize, j,   0,  1,  0, u, v, "bottom", zBuf, buf, clsBuf);
         }
       }
 
-      return `url(${canvas.toDataURL()})`;
+      let html = "";
+      for (let y = 0; y < height; y++) {
+        let lastCls = "";
+        for (let x = 0; x < width; x++) {
+          const idx = x + y * width;
+          const ch = buf[idx];
+          const cls = clsBuf[idx];
+
+          if (cls !== lastCls) {
+            if (lastCls) html += "</span>";
+            if (cls) html += `<span class="${cls}">`;
+            lastCls = cls;
+          }
+          html += ch;
+        }
+        if (lastCls) html += "</span>";
+        html += "\n";
+      }
+
+      pre.innerHTML = html;
+
+      B += 0.032;
+      A = 0.48 + Math.sin(B * 0.5) * 0.12;
+      requestAnimationFrame(render);
     }
 
-    const topTex = makeTexture("top");
-    const bottomTex = makeTexture("bottom");
-    const sideTex = makeTexture("side");
-
-    document.querySelectorAll(".face").forEach((face) => {
-      const type = face.dataset.type;
-      face.style.backgroundImage =
-        type === "top" ? topTex : type === "bottom" ? bottomTex : sideTex;
-    });
+    render();
   </script>
 </body>
 </html>
