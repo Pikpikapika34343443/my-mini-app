@@ -19,10 +19,55 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: #0b0e13;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(46, 125, 50, 0.24) 0%, rgba(16, 30, 24, 0.45) 36%, rgba(5, 7, 11, 0.98) 78%),
+        #05070b;
+      position: relative;
+    }
+
+    /* Тонка віньєтка по краях */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Фон із легкими світними частинками */
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+
+    /* М'яка пульсуюча аура позаду блоку */
+    .aura {
+      position: absolute;
+      width: min(82vw, 440px);
+      height: min(82vw, 440px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(125, 255, 89, 0.26) 0%, rgba(54, 156, 40, 0.14) 38%, rgba(199, 141, 94, 0.06) 62%, transparent 78%);
+      filter: blur(26px);
+      animation: pulse 4.2s ease-in-out infinite;
+      pointer-events: none;
     }
 
     #ascii {
+      position: relative;
       font-family: "Courier New", Courier, monospace;
       font-size: clamp(7px, 2.2vw, 13px);
       line-height: 0.9;
@@ -31,20 +76,72 @@
       white-space: pre;
       user-select: none;
       text-align: center;
-      filter: drop-shadow(0 0 18px rgba(106, 184, 68, 0.35));
+      filter:
+        drop-shadow(0 0 12px rgba(125, 255, 89, 0.35))
+        drop-shadow(0 0 34px rgba(54, 156, 40, 0.32));
     }
 
-    .g1 { color: #7dff59; text-shadow: 0 0 8px rgba(125, 255, 89, 0.85); }
-    .g2 { color: #54d13b; text-shadow: 0 0 6px rgba(84, 209, 59, 0.7); }
-    .g3 { color: #369c28; text-shadow: 0 0 5px rgba(54, 156, 40, 0.55); }
+    /* Посилене багатошарове світіння символів */
+    .g1 {
+      color: #b7ff94;
+      text-shadow:
+        0 0 5px rgba(183, 255, 148, 0.95),
+        0 0 14px rgba(125, 255, 89, 0.85),
+        0 0 28px rgba(84, 209, 59, 0.65);
+    }
 
-    .d1 { color: #c78d5e; text-shadow: 0 0 6px rgba(199, 141, 94, 0.45); }
-    .d2 { color: #9c6841; text-shadow: 0 0 4px rgba(156, 104, 65, 0.35); }
-    .d3 { color: #6e472c; }
+    .g2 {
+      color: #62e846;
+      text-shadow:
+        0 0 4px rgba(98, 232, 70, 0.85),
+        0 0 12px rgba(54, 156, 40, 0.65);
+    }
+
+    .g3 {
+      color: #34a626;
+      text-shadow:
+        0 0 4px rgba(52, 166, 38, 0.65),
+        0 0 10px rgba(34, 108, 24, 0.45);
+    }
+
+    .d1 {
+      color: #e0a470;
+      text-shadow:
+        0 0 5px rgba(224, 164, 112, 0.7),
+        0 0 14px rgba(199, 141, 94, 0.45);
+    }
+
+    .d2 {
+      color: #ad7449;
+      text-shadow:
+        0 0 4px rgba(173, 116, 73, 0.5),
+        0 0 10px rgba(120, 74, 42, 0.35);
+    }
+
+    .d3 {
+      color: #70472a;
+      text-shadow: 0 0 5px rgba(90, 56, 32, 0.35);
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.7;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
   </style>
 </head>
 <body>
-  <pre id="ascii"></pre>
+  <canvas id="particles"></canvas>
+
+  <div class="stage">
+    <div class="aura"></div>
+    <pre id="ascii"></pre>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -53,6 +150,61 @@
       tg.expand();
     }
 
+    // === Фонове світіння (легкі плаваючі частинки) ===
+    const pCanvas = document.getElementById("particles");
+    const pCtx = pCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeParticles() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      resizeParticles();
+      const count = 42;
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vy: -(Math.random() * 0.25 + 0.08),
+        vx: (Math.random() - 0.5) * 0.16,
+        phase: Math.random() * Math.PI * 2,
+        isGreen: Math.random() > 0.28
+      }));
+    }
+
+    function drawParticles(t) {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y < -10) {
+          p.y = pCanvas.height + 10;
+          p.x = Math.random() * pCanvas.width;
+        }
+        if (p.x < -10) p.x = pCanvas.width + 10;
+        if (p.x > pCanvas.width + 10) p.x = -10;
+
+        const alpha = 0.18 + (Math.sin(t * 0.0018 + p.phase) * 0.5 + 0.5) * 0.5;
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = p.isGreen
+          ? `rgba(135, 255, 102, ${alpha})`
+          : `rgba(235, 175, 120, ${alpha * 0.75})`;
+        pCtx.shadowBlur = 10;
+        pCtx.shadowColor = p.isGreen ? "rgba(125, 255, 89, 0.85)" : "rgba(224, 164, 112, 0.65)";
+        pCtx.fill();
+      }
+      pCtx.shadowBlur = 0;
+    }
+
+    window.addEventListener("resize", resizeParticles);
+    initParticles();
+
+    // === 3D ASCII Minecraft блок ===
     const pre = document.getElementById("ascii");
 
     const width = 56;
@@ -73,7 +225,7 @@
       const rx = y * sinA * sinB * cosC - z * cosA * sinB * cosC +
                  y * cosA * sinC + z * sinA * sinC + x * cosB * cosC;
       const ry = y * cosA * cosC + z * sinA * cosC -
-                 y * sinA * sinB * sinC + z * cosA * sinB * sinC - x * cosB * sinC;
+                 y * sinA * sinB * sinC + z * sinA * sinB * sinC - x * cosB * sinC;
       const rz = z * cosA * cosB - y * sinA * sinB + x * sinB + distance;
 
       const ooz = 1 / rz;
@@ -83,7 +235,6 @@
     }
 
     function getFaceChar(u, v, face, shade) {
-      // u, v у діапазоні [-1, 1]
       const nu = Math.floor((u + 1) * 4);
       const nv = Math.floor((v + 1) * 4);
       const noise = ((nu * 13 + nv * 7) % 5) / 5;
@@ -94,7 +245,6 @@
       } else if (face === "bottom") {
         isGrass = false;
       } else {
-        // Бокова грань: нерівна зелена трава зверху
         const edge = -0.35 + ((nu * 3) % 3) * 0.14;
         isGrass = v < edge;
       }
@@ -118,7 +268,6 @@
       if (ooz > zBuf[idx]) {
         zBuf[idx] = ooz;
 
-        // Обертаємо нормаль для простого освітлення
         const sinA = Math.sin(A), cosA = Math.cos(A);
         const sinB = Math.sin(B), cosB = Math.cos(B);
         const sinC = Math.sin(C), cosC = Math.cos(C);
@@ -126,7 +275,7 @@
         const rnx = ny * sinA * sinB * cosC - nz * cosA * sinB * cosC +
                     ny * cosA * sinC + nz * sinA * sinC + nx * cosB * cosC;
         const rny = ny * cosA * cosC + nz * sinA * cosC -
-                    ny * sinA * sinB * sinC + nz * cosA * sinB * sinC - nx * cosB * sinC;
+                    ny * sinA * sinB * sinC + nz * sinA * sinB * sinC - nx * cosB * sinC;
         const rnz = nz * cosA * cosB - ny * sinA * sinB + nx * sinB;
 
         const shade = Math.max(0, (rnx * -0.35 + rny * -0.65 + rnz * -0.67));
@@ -136,7 +285,9 @@
       }
     }
 
-    function render() {
+    function render(t = 0) {
+      drawParticles(t);
+
       const size = width * height;
       const zBuf = new Float32Array(size);
       const buf = new Array(size).fill(" ");
@@ -148,13 +299,10 @@
           const u = i / cubeSize;
           const v = j / cubeSize;
 
-          // Передня / задня
           plotSurface(i, j, -cubeSize,  0,  0, -1, u, v, "side",   zBuf, buf, clsBuf);
           plotSurface(-i, j, cubeSize,  0,  0,  1, u, v, "side",   zBuf, buf, clsBuf);
-          // Права / ліва
           plotSurface(cubeSize, j, i,   1,  0,  0, u, v, "side",   zBuf, buf, clsBuf);
           plotSurface(-cubeSize, j, -i,-1,  0,  0, u, v, "side",   zBuf, buf, clsBuf);
-          // Верх (трава) / низ (земля)
           plotSurface(i, -cubeSize, -j, 0, -1,  0, u, v, "top",    zBuf, buf, clsBuf);
           plotSurface(i, cubeSize, j,   0,  1,  0, u, v, "bottom", zBuf, buf, clsBuf);
         }
@@ -186,7 +334,7 @@
       requestAnimationFrame(render);
     }
 
-    render();
+    requestAnimationFrame(render);
   </script>
 </body>
 </html>
