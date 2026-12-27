@@ -1,297 +1,823 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Minecraft блок</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Сцены</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #07090d;
+      background: #07090e;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #eef2f7;
     }
 
-    canvas {
+    .hidden {
+      display: none !important;
+    }
+
+    /* Сцена 1: 3D Minecraft блок */
+    #scene {
+      position: fixed;
+      inset: 0;
       display: block;
       width: 100vw;
       height: 100vh;
+      z-index: 1;
     }
+
+    /* Сцена 2: Квітка */
+    #flower-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 50% 48%, #1a1220 0%, #0d0d14 55%, #06060b 100%);
+      z-index: 1;
+    }
+
+    .flower {
+      width: min(70vw, 70vh, 360px);
+      height: min(70vw, 70vh, 360px);
+      animation: spin 10s linear infinite;
+      filter: drop-shadow(0 0 24px rgba(255, 105, 180, 0.35));
+      will-change: transform;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* HUD: меню зліва, FPS справа */
+    .hud {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      left: max(12px, env(safe-area-inset-left, 12px));
+      right: max(12px, env(safe-area-inset-right, 12px));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .menu-wrap {
+      position: relative;
+      pointer-events: auto;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(14, 18, 26, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #eef2f7;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.96);
+    }
+
+    .menu-btn svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.9;
+    }
+
+    .menu-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 210px;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 17, 24, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+      transform-origin: top left;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .menu-panel.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .menu-title {
+      padding: 6px 10px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(215, 224, 238, 0.55);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #e6ebf2;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .menu-item:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .menu-item.active {
+      background: rgba(108, 220, 96, 0.14);
+      border-color: rgba(132, 240, 112, 0.38);
+    }
+
+    .item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: rgba(215, 224, 238, 0.56);
+    }
+
+    .item-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .menu-item.active .item-dot {
+      background: #84f070;
+      box-shadow: 0 0 8px rgba(132, 240, 112, 0.85);
+    }
+
+    /* Лічильник FPS */
+    .fps-badge {
+      pointer-events: auto;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(14, 18, 26, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-family: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #84f070;
+      user-select: none;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .fps-badge.fps-mid { color: #ffd166; }
+    .fps-badge.fps-low { color: #ff6b6b; }
   </style>
 </head>
 <body>
+  <!-- Сцена 1: 3D блок Minecraft із символів -->
   <canvas id="scene"></canvas>
+
+  <!-- Сцена 2: Квітка -->
+  <div id="flower-wrap" class="hidden">
+    <svg class="flower" viewBox="-120 -120 240 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="petalOuter" cx="50%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#ffb6d9" />
+          <stop offset="55%" stop-color="#ff5ea8" />
+          <stop offset="100%" stop-color="#c2185b" />
+        </radialGradient>
+        <radialGradient id="petalInner" cx="50%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fff0f6" />
+          <stop offset="60%" stop-color="#ff85c0" />
+          <stop offset="100%" stop-color="#e91e63" />
+        </radialGradient>
+        <radialGradient id="centerGlow" cx="40%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#fff59d" />
+          <stop offset="55%" stop-color="#ffca28" />
+          <stop offset="100%" stop-color="#f57c00" />
+        </radialGradient>
+      </defs>
+      <g id="outer"></g>
+      <g id="inner"></g>
+      <circle cx="0" cy="0" r="22" fill="url(#centerGlow)" />
+    </svg>
+  </div>
+
+  <!-- Верхній інтерфейс -->
+  <div class="hud">
+    <div class="menu-wrap" id="menuWrap">
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        <span>Меню</span>
+      </button>
+
+      <div class="menu-panel" id="menuPanel">
+        <div class="menu-title">Выбор сцены</div>
+        <div class="menu-list" id="menuList"></div>
+      </div>
+    </div>
+
+    <div class="fps-badge" id="fpsBadge">-- FPS</div>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
+      try {
+        tg.setHeaderColor?.("#07090e");
+        tg.setBackgroundColor?.("#07090e");
+      } catch (_) {}
     }
+
+    // === Список сцен (сюди легко додавати нові пункти) ===
+    const SCENES = [
+      { id: "block",  name: "Блок Minecraft", sub: "3D из символов" },
+      { id: "flower", name: "Цветок",         sub: "Вращение SVG" }
+    ];
+
+    let activeScene = "block";
 
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d", { alpha: false });
+    const flowerWrap = document.getElementById("flower-wrap");
+    const menuWrap = document.getElementById("menuWrap");
+    const menuBtn = document.getElementById("menuBtn");
+    const menuPanel = document.getElementById("menuPanel");
+    const menuList = document.getElementById("menuList");
+    const fpsBadge = document.getElementById("fpsBadge");
 
-    let W = 0, H = 0, DPR = 1;
-    let cellW = 10, cellH = 12, fontSize = 11;
-    let cols = 52, rows = 36;
-    let zBuf = new Float32Array(0);
-    let charBuf = new Uint8Array(0);
-    let colorBuf = new Array(0);
+    // === Ініціалізація квітки (SVG) ===
+    (function buildFlower() {
+      const ns = "http://www.w3.org/2000/svg";
+      const outer = document.getElementById("outer");
+      const inner = document.getElementById("inner");
 
-    const CHARS = " .:-=+*#%@";
-
-    // Світліші та насиченіші палітри для граней
-    const GRASS_COLORS = ["#429431", "#54b33d", "#6bcf4a", "#84e85c", "#a5ff75", "#d4ffba"];
-    const DIRT_COLORS  = ["#7a5033", "#94623e", "#b0764d", "#c98b5c", "#dfa372", "#f0be92"];
-    const STONE_COLORS = ["#7b8087", "#9aa0a8", "#bcc2ca"];
-
-    function hash2(x, y, seed) {
-      let n = x * 374761393 + y * 668265263 + seed * 1442695041;
-      n = (n ^ (n >> 13)) * 1274126177;
-      return ((n ^ (n >> 16)) >>> 0) / 4294967295;
-    }
-
-    function createTexGrid(type) {
-      const grid = [];
-      for (let y = 0; y < 16; y++) {
-        const row = [];
-        for (let x = 0; x < 16; x++) {
-          const r = hash2(x, y, type === "top" ? 1 : type === "bottom" ? 2 : 3);
-          if (type === "top") {
-            row.push({ mat: 0, shadeVar: (r - 0.5) * 0.24 });
-          } else if (type === "bottom") {
-            const isStone = r > 0.94;
-            row.push({ mat: isStone ? 2 : 1, shadeVar: (r - 0.5) * 0.22 });
-          } else {
-            const edgePattern = [4, 5, 4, 3, 4, 6, 5, 4, 3, 4, 5, 4, 6, 5, 4, 3];
-            const grassEnd = edgePattern[x];
-            if (y < grassEnd - 1 || (y === grassEnd - 1 && r > 0.2)) {
-              row.push({ mat: 0, shadeVar: (r - 0.5) * 0.24 });
-            } else {
-              const isStone = r > 0.95;
-              row.push({ mat: isStone ? 2 : 1, shadeVar: (r - 0.5) * 0.22 });
-            }
-          }
-        }
-        grid.push(row);
+      function addPetal(parent, angle, rx, ry, cy, fill) {
+        const petal = document.createElementNS(ns, "ellipse");
+        petal.setAttribute("cx", "0");
+        petal.setAttribute("cy", cy);
+        petal.setAttribute("rx", rx);
+        petal.setAttribute("ry", ry);
+        petal.setAttribute("fill", fill);
+        petal.setAttribute("transform", `rotate(${angle})`);
+        parent.appendChild(petal);
       }
-      return grid;
+
+      const count = 8;
+      for (let i = 0; i < count; i++) {
+        const angle = (360 / count) * i;
+        addPetal(outer, angle, 24, 52, -52, "url(#petalOuter)");
+        addPetal(inner, angle + 22.5, 16, 36, -38, "url(#petalInner)");
+      }
+    })();
+
+    // === Меню ===
+    function setMenuOpen(open) {
+      menuPanel.classList.toggle("open", open);
+      menuBtn.setAttribute("aria-expanded", String(open));
     }
 
-    const TEX_TOP = createTexGrid("top");
-    const TEX_BOT = createTexGrid("bottom");
-    const TEX_SIDE = createTexGrid("side");
+    function renderMenu() {
+      menuList.innerHTML = "";
+      for (const item of SCENES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "menu-item" + (item.id === activeScene ? " active" : "");
 
-    // Легкі плаваючі частинки на фоні
+        const textWrap = document.createElement("span");
+        textWrap.className = "item-text";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "item-name";
+        nameEl.textContent = item.name;
+
+        const subEl = document.createElement("span");
+        subEl.className = "item-sub";
+        subEl.textContent = item.sub;
+
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(subEl);
+
+        const dot = document.createElement("span");
+        dot.className = "item-dot";
+
+        btn.appendChild(textWrap);
+        btn.appendChild(dot);
+
+        btn.addEventListener("click", () => {
+          selectScene(item.id);
+          setMenuOpen(false);
+        });
+
+        menuList.appendChild(btn);
+      }
+    }
+
+    function selectScene(id) {
+      activeScene = id;
+      canvas.classList.toggle("hidden", id !== "block");
+      flowerWrap.classList.toggle("hidden", id !== "flower");
+      if (id === "block") resize();
+      renderMenu();
+    }
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setMenuOpen(!menuPanel.classList.contains("open"));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!menuWrap.contains(e.target)) setMenuOpen(false);
+    });
+
+    renderMenu();
+
+    // === 3D Minecraft блок (raycasting) ===
+    const bgCanvas = document.createElement("canvas");
+    const bgCtx = bgCanvas.getContext("2d", { alpha: false });
+
+    const CHARS = ":=+*#%@";
+    const FONT_STACK = 'ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
+
+    function makeRamp(stops, steps) {
+      const out = [];
+      for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        const scaled = t * (stops.length - 1);
+        const lo = Math.floor(scaled);
+        const hi = Math.min(stops.length - 1, lo + 1);
+        const f = scaled - lo;
+        const r = Math.round(stops[lo][0] + (stops[hi][0] - stops[lo][0]) * f);
+        const g = Math.round(stops[lo][1] + (stops[hi][1] - stops[lo][1]) * f);
+        const b = Math.round(stops[lo][2] + (stops[hi][2] - stops[lo][2]) * f);
+        out.push(`rgb(${r},${g},${b})`);
+      }
+      return out;
+    }
+
+    const GRASS_RAMP = makeRamp([
+      [48, 130, 38],
+      [90, 200, 60],
+      [148, 240, 88],
+      [218, 255, 174]
+    ], 16);
+
+    const DIRT_RAMP = makeRamp([
+      [82, 50, 30],
+      [138, 90, 56],
+      [190, 130, 84],
+      [238, 188, 142]
+    ], 16);
+
+    const STONE_RAMP = makeRamp([
+      [108, 114, 124],
+      [158, 166, 178],
+      [220, 226, 236]
+    ], 12);
+
+    const LEGEND = {
+      g: { mat: 0, v: -0.11 },
+      G: { mat: 0, v:  0.00 },
+      l: { mat: 0, v:  0.09 },
+      L: { mat: 0, v:  0.17 },
+      o: { mat: 1, v: -0.20 },
+      d: { mat: 1, v: -0.10 },
+      D: { mat: 1, v:  0.00 },
+      b: { mat: 1, v:  0.10 },
+      s: { mat: 2, v:  0.02 },
+      S: { mat: 2, v:  0.14 }
+    };
+
+    const TEX_TOP_RAW = [
+      "GlGggLGgGlGggLGg",
+      "gLGlGGgLlGgLGGgL",
+      "GGgLlGgGGlGGgLlG",
+      "lGgGGglGGgLlGgGG",
+      "GgGlGGgLlGgGGglG",
+      "LGGgLlGggGlGGgLG",
+      "gLlGgGGglGGLgLlG",
+      "GGgGGgLGGgGGgGGl",
+      "GlGGgLlGgLlGgGGg",
+      "gLglGGgGGgGGlGGL",
+      "GGgGGglGGLgLlGgG",
+      "lGgLlGgGGgGGgLGl",
+      "GgGGgLGlGGgLlGgG",
+      "LGlGgGGgLlGgGGgl",
+      "gGGgLlGgGGgLGlGG",
+      "lGgGGlGGlGgGGgLl"
+    ];
+
+    const TEX_SIDE_RAW = [
+      "GlGglGGgLGlGgGLg",
+      "gLGGgLlGgGGlGGgl",
+      "GGgLGGglGGgLlGGG",
+      "lGgogLGGgoGlGglG",
+      "oGoDoGlGoDoGLoGo",
+      "DobdDoGoDbdogDob",
+      "dDbDsDoDbDdbodDD",
+      "DbdDDDbDdDbDDSbD",
+      "bDDsbDdDDDbDbDDd",
+      "DDdDDDbDdDbsDDbD",
+      "dDbDDdDsbDDdDDdD",
+      "DbDDbDdDDbDDSbDb",
+      "DDdDbsDDdDDbDDdD",
+      "bDDdDDbDdDsbDDbD",
+      "DDsbDDdDbDDdDbdD",
+      "dDDbDDdDDbDdDDsb"
+    ];
+
+    const TEX_BOT_RAW = [
+      "dDbDDbDdDbsDDbDd",
+      "DDdDDdDbDDdDDdDb",
+      "bDDsDDbDDbDDdDDD",
+      "DDbDdDDdDDdDSbDd",
+      "dDDdDbDDbDdDDdDb",
+      "DbDDdDDdDDbDDdDD",
+      "DDdDbDDSdDDdDbDd",
+      "bDdDDbDdDbDDdDDb",
+      "DDbDdDDdDDsDDbDd",
+      "dDDdDbDDdDDbDDdD",
+      "DbDDsDDbDdDDdDbD",
+      "DDdDDbDDdDbDDdDD",
+      "bDDdDDdDbDDdDSbD",
+      "DDbDdDsDDdDbDDdD",
+      "dDDdDbDDbDDdDbDD",
+      "DbDDbDDdDDbDDdDb"
+    ];
+
+    function compileTex(rows) {
+      return rows.map((row) => Array.from(row, (ch) => LEGEND[ch] || LEGEND.D));
+    }
+
+    const TEX_TOP = compileTex(TEX_TOP_RAW);
+    const TEX_SIDE = compileTex(TEX_SIDE_RAW);
+    const TEX_BOT = compileTex(TEX_BOT_RAW);
+
+    let W = 0, H = 0, DPR = 1, minSide = 0;
+    let cellW = 7, cellH = 8, fontSize = 10;
+    let focal = 360;
+
     let particles = [];
     function initParticles() {
-      particles = Array.from({ length: 36 }, () => ({
+      particles = Array.from({ length: 34 }, () => ({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 1.8 + 0.6,
-        vy: -(Math.random() * 16 + 6),
-        vx: (Math.random() - 0.5) * 8,
-        phase: Math.random() * Math.PI * 2,
-        isGreen: Math.random() > 0.35
+        r: Math.random() * 1.4 + 0.5,
+        vy: -(Math.random() * 12 + 5),
+        vx: (Math.random() - 0.5) * 6,
+        phase: Math.random() * Math.PI * 2
       }));
     }
 
+    function buildBgCache() {
+      bgCanvas.width = Math.max(1, W);
+      bgCanvas.height = Math.max(1, H);
+      const grad = bgCtx.createRadialGradient(
+        W * 0.5, H * 0.44, 10,
+        W * 0.5, H * 0.5, Math.max(W, H) * 0.8
+      );
+      grad.addColorStop(0, "#161b26");
+      grad.addColorStop(0.5, "#0b0e15");
+      grad.addColorStop(1, "#04060a");
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, W, H);
+    }
+
     function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      DPR = Math.min(window.devicePixelRatio || 1, 3);
       W = window.innerWidth;
       H = window.innerHeight;
+      minSide = Math.min(W, H);
+
       canvas.width = Math.floor(W * DPR);
       canvas.height = Math.floor(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-      const minSide = Math.min(W, H);
-      fontSize = Math.max(8, Math.min(14, Math.floor(minSide / 34)));
-      cellW = fontSize * 0.68;
-      cellH = fontSize * 0.96;
+      cellW = Math.max(5.5, Math.min(10.5, (minSide * 0.62) / 38));
+      cellH = cellW * 1.12;
+      fontSize = cellW * 1.48;
+      focal = minSide * 0.96;
 
-      cols = Math.min(72, Math.floor(W / cellW));
-      rows = Math.min(54, Math.floor(H / cellH));
-
-      const total = cols * rows;
-      zBuf = new Float32Array(total);
-      charBuf = new Uint8Array(total);
-      colorBuf = new Array(total);
-
+      buildBgCache();
       if (particles.length === 0) initParticles();
     }
 
     window.addEventListener("resize", resize);
+    if (tg?.onEvent) tg.onEvent("viewportChanged", resize);
     resize();
 
-    const CUBE = 1;
-    const DIST = 4.3;
-    const STEP = 0.085;
+    const DIST = 5.2;
+    const SUN_X = -0.36, SUN_Y = -0.80, SUN_Z = -0.48;
+    const FILL_X = 0.46, FILL_Y = -0.14, FILL_Z = -0.88;
 
-    let yaw = 0.6;
-    let pitch = 0.48;
+    let yaw = 0.65;
+    let pitch = 0.44;
     let time = 0;
-    let lastTs = 0;
 
-    function pickColor(mat, brightness, isEdge) {
-      let idx = Math.max(0, Math.min(1, brightness));
-      if (isEdge) idx = Math.min(1, idx + 0.18);
-
-      if (mat === 0) {
-        const ci = Math.min(GRASS_COLORS.length - 1, Math.floor(idx * GRASS_COLORS.length));
-        return GRASS_COLORS[ci];
-      } else if (mat === 2) {
-        const ci = Math.min(STONE_COLORS.length - 1, Math.floor(idx * STONE_COLORS.length));
-        return STONE_COLORS[ci];
-      } else {
-        const ci = Math.min(DIRT_COLORS.length - 1, Math.floor(idx * DIRT_COLORS.length));
-        return DIRT_COLORS[ci];
-      }
+    function pickColor(mat, brightness) {
+      const ramp = mat === 0 ? GRASS_RAMP : mat === 2 ? STONE_RAMP : DIRT_RAMP;
+      const idx = Math.max(0, Math.min(ramp.length - 1, Math.round(brightness * (ramp.length - 1))));
+      return ramp[idx];
     }
 
-    function drawBackground(dt, t) {
-      // Чистий темний фон без зеленого свічення посередині
-      const bg = ctx.createRadialGradient(
-        W * 0.5, H * 0.5, 10,
-        W * 0.5, H * 0.5, Math.max(W, H) * 0.78
-      );
-      bg.addColorStop(0, "#12161e");
-      bg.addColorStop(0.55, "#0a0d12");
-      bg.addColorStop(1, "#040508");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
+    function drawShadow(cx, baseY, rx) {
+      const ry = rx * 0.23;
+      ctx.save();
+      ctx.translate(cx, baseY);
+      ctx.scale(1, ry / rx);
+      const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      sg.addColorStop(0, "rgba(0, 0, 0, 0.52)");
+      sg.addColorStop(0.55, "rgba(0, 0, 0, 0.22)");
+      sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderBlock(dt) {
+      time += dt;
+      yaw += dt * 0.68;
+      pitch = 0.44 + Math.sin(time * 0.72) * 0.09;
+      const bob = Math.sin(time * 1.85);
+
+      const cx = W * 0.5;
+      const baseCy = H * 0.46;
+      const cy = baseCy + bob * (minSide * 0.018);
+
+      ctx.drawImage(bgCanvas, 0, 0, W, H);
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-
-        if (p.y < -10) {
-          p.y = H + 10;
+        if (p.y < -8) {
+          p.y = H + 8;
           p.x = Math.random() * W;
         }
-        if (p.x < -10) p.x = W + 10;
-        if (p.x > W + 10) p.x = -10;
+        if (p.x < -8) p.x = W + 8;
+        if (p.x > W + 8) p.x = -8;
 
-        const alpha = 0.18 + (Math.sin(t * 1.8 + p.phase) * 0.5 + 0.5) * 0.4;
-        ctx.fillStyle = p.isGreen
-          ? `rgba(155, 255, 120, ${alpha})`
-          : `rgba(220, 225, 235, ${alpha * 0.65})`;
+        const alpha = 0.14 + (Math.sin(time * 1.7 + p.phase) * 0.5 + 0.5) * 0.28;
+        ctx.fillStyle = `rgba(210,222,240,${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-    }
 
-    function render(ts) {
-      if (!lastTs) lastTs = ts;
-      const dt = Math.min((ts - lastTs) / 1000, 0.05);
-      lastTs = ts;
-      time += dt;
-
-      yaw += dt * 0.72;
-      pitch = 0.44 + Math.sin(time * 0.65) * 0.14;
-
-      drawBackground(dt, time);
+      drawShadow(cx, baseCy + minSide * 0.365, minSide * (0.21 - bob * 0.022));
 
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
-      zBuf.fill(0);
-      charBuf.fill(0);
+      const owz = -DIST;
+      const oly = owz * sinP;
+      const oz1 = owz * cosP;
+      const olx = -oz1 * sinY;
+      const olz = oz1 * cosY;
 
-      const scale = Math.min(W, H) * 1.15;
-      const cx = W * 0.5;
-      const cy = H * 0.5;
-      const offsetX = (cols * cellW) * 0.5;
-      const offsetY = (rows * cellH) * 0.5;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let sx = -1; sx <= 1; sx += 2) {
+        for (let sy = -1; sy <= 1; sy += 2) {
+          for (let sz = -1; sz <= 1; sz += 2) {
+            const x1 = sx * cosY + sz * sinY;
+            const z1 = -sx * sinY + sz * cosY;
+            const wy = sy * cosP - z1 * sinP;
+            const wz = sy * sinP + z1 * cosP + DIST;
+            const px = (x1 * focal) / wz;
+            const py = (wy * focal) / wz;
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
+        }
+      }
 
-      const lx = -0.38, ly = -0.72, lz = -0.58;
+      const minGX = Math.floor(minX / cellW) - 1;
+      const maxGX = Math.ceil(maxX / cellW) + 1;
+      const minGY = Math.floor(minY / cellH) - 1;
+      const maxGY = Math.ceil(maxY / cellH) + 1;
 
-      function plotFace(x, y, z, nx, ny, nz, u, v, tex) {
-        const rnx = nx * cosY + nz * sinY;
-        const tnz = -nx * sinY + nz * cosY;
-        const rny = ny * cosP - tnz * sinP;
-        const rnz = ny * sinP + tnz * cosP;
-        if (rnz >= 0.08) return;
+      ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
-        const rx = x * cosY + z * sinY;
-        const tz = -x * sinY + z * cosY;
-        const ry = y * cosP - tz * sinP;
-        const rz = y * sinP + tz * cosP + DIST;
+      let lastColor = "";
+      const maxCharIdx = CHARS.length - 1;
 
-        const ooz = 1 / rz;
-        const sx = cx + rx * scale * ooz;
-        const sy = cy + ry * scale * ooz;
+      for (let gy = minGY; gy <= maxGY; gy++) {
+        const syScreen = gy * cellH;
+        const dwy = syScreen / focal;
+        const dy1 = dwy * cosP + sinP;
+        const dz1 = -dwy * sinP + cosP;
+        const drawY = cy + syScreen;
 
-        const gx = Math.floor((sx - (cx - offsetX)) / cellW);
-        const gy = Math.floor((sy - (cy - offsetY)) / cellH);
+        for (let gx = minGX; gx <= maxGX; gx++) {
+          const sxScreen = gx * cellW;
+          const dwx = sxScreen / focal;
 
-        if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return;
+          const dlx = dwx * cosY - dz1 * sinY;
+          const dly = dy1;
+          const dlz = dwx * sinY + dz1 * cosY;
 
-        const idx = gx + gy * cols;
-        if (ooz > zBuf[idx]) {
-          zBuf[idx] = ooz;
+          let tNear = -Infinity;
+          let tFar = Infinity;
+          let hitAxis = -1;
+          let hitSign = 0;
+
+          if (Math.abs(dlx) < 1e-7) {
+            if (olx < -1 || olx > 1) continue;
+          } else {
+            let t1 = (-1 - olx) / dlx;
+            let t2 = (1 - olx) / dlx;
+            let sign = -1;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sign = 1; }
+            if (t1 > tNear) { tNear = t1; hitAxis = 0; hitSign = sign; }
+            if (t2 < tFar) tFar = t2;
+            if (tNear > tFar) continue;
+          }
+
+          if (Math.abs(dly) < 1e-7) {
+            if (oly < -1 || oly > 1) continue;
+          } else {
+            let t1 = (-1 - oly) / dly;
+            let t2 = (1 - oly) / dly;
+            let sign = -1;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sign = 1; }
+            if (t1 > tNear) { tNear = t1; hitAxis = 1; hitSign = sign; }
+            if (t2 < tFar) tFar = t2;
+            if (tNear > tFar) continue;
+          }
+
+          if (Math.abs(dlz) < 1e-7) {
+            if (olz < -1 || olz > 1) continue;
+          } else {
+            let t1 = (-1 - olz) / dlz;
+            let t2 = (1 - olz) / dlz;
+            let sign = -1;
+            if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; sign = 1; }
+            if (t1 > tNear) { tNear = t1; hitAxis = 2; hitSign = sign; }
+            if (t2 < tFar) tFar = t2;
+            if (tNear > tFar) continue;
+          }
+
+          if (hitAxis === -1 || tFar <= 0) continue;
+
+          const hx = olx + dlx * tNear;
+          const hy = oly + dly * tNear;
+          const hz = olz + dlz * tNear;
+
+          let u, v, tex, lnx = 0, lny = 0, lnz = 0;
+          if (hitAxis === 1) {
+            lny = hitSign;
+            if (hitSign === -1) {
+              u = hx; v = -hz; tex = TEX_TOP;
+            } else {
+              u = hx; v = hz;  tex = TEX_BOT;
+            }
+          } else if (hitAxis === 2) {
+            lnz = hitSign;
+            u = hitSign === -1 ? hx : -hx;
+            v = hy;
+            tex = TEX_SIDE;
+          } else {
+            lnx = hitSign;
+            u = hitSign === 1 ? hz : -hz;
+            v = hy;
+            tex = TEX_SIDE;
+          }
 
           const tx = Math.min(15, Math.max(0, Math.floor((u + 1) * 8)));
           const ty = Math.min(15, Math.max(0, Math.floor((v + 1) * 8)));
           const cell = tex[ty][tx];
 
-          // Вища базова яскравість, щоб грані не провалювалися в темряву
-          const diff = Math.max(0, rnx * lx + rny * ly + rnz * lz);
-          const isEdge = Math.abs(u) > 0.9 || Math.abs(v) > 0.9;
-          let brightness = 0.50 + diff * 0.52 + cell.shadeVar;
-          if (isEdge) brightness += 0.14;
-          brightness = Math.max(0.28, Math.min(1, brightness));
+          const nx1 = lnx * cosY + lnz * sinY;
+          const nz1 = -lnx * sinY + lnz * cosY;
+          const wnx = nx1;
+          const wny = lny * cosP - nz1 * sinP;
+          const wnz = lny * sinP + nz1 * cosP;
 
-          const chIdx = Math.max(3, Math.min(CHARS.length - 1, Math.floor(brightness * (CHARS.length - 1))));
-          charBuf[idx] = chIdx;
-          colorBuf[idx] = pickColor(cell.mat, brightness, isEdge);
+          const sun = Math.max(0, wnx * SUN_X + wny * SUN_Y + wnz * SUN_Z);
+          const fill = Math.max(0, wnx * FILL_X + wny * FILL_Y + wnz * FILL_Z);
+
+          const edgeDist = Math.max(Math.abs(u), Math.abs(v));
+          const isBorder = edgeDist > 0.91;
+          const isCorner = Math.abs(u) > 0.87 && Math.abs(v) > 0.87;
+
+          let brightness = 0.42 + sun * 0.50 + fill * 0.14 + cell.v;
+          if (isCorner) brightness += 0.16;
+          else if (isBorder) brightness += 0.10;
+          brightness = Math.max(0.18, Math.min(1, brightness));
+
+          const color = pickColor(cell.mat, brightness);
+          if (color !== lastColor) {
+            ctx.fillStyle = color;
+            lastColor = color;
+          }
+
+          let chIdx = Math.round(brightness * maxCharIdx);
+          if (isBorder && chIdx < maxCharIdx - 1) chIdx = maxCharIdx - 1;
+          if (isCorner) chIdx = maxCharIdx;
+
+          ctx.fillText(CHARS[chIdx], cx + sxScreen, drawY);
         }
       }
-
-      for (let u = -CUBE; u <= CUBE; u += STEP) {
-        for (let v = -CUBE; v <= CUBE; v += STEP) {
-          plotFace( u,  v, -CUBE,  0,  0, -1, u, v, TEX_SIDE);
-          plotFace(-u,  v,  CUBE,  0,  0,  1, u, v, TEX_SIDE);
-          plotFace( CUBE, v,  u,   1,  0,  0, u, v, TEX_SIDE);
-          plotFace(-CUBE, v, -u,  -1,  0,  0, u, v, TEX_SIDE);
-          plotFace( u, -CUBE, -v,  0, -1,  0, u, v, TEX_TOP);
-          plotFace( u,  CUBE,  v,  0,  1,  0, u, v, TEX_BOT);
-        }
-      }
-
-      ctx.font = `bold ${fontSize}px "Courier New", Courier, monospace`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      const startX = cx - offsetX + cellW * 0.5;
-      const startY = cy - offsetY + cellH * 0.5;
-
-      for (let y = 0; y < rows; y++) {
-        const py = startY + y * cellH;
-        const rowOff = y * cols;
-        for (let x = 0; x < cols; x++) {
-          const idx = rowOff + x;
-          const chIdx = charBuf[idx];
-          if (chIdx === 0) continue;
-
-          ctx.fillStyle = colorBuf[idx];
-          ctx.fillText(CHARS[chIdx], startX + x * cellW, py);
-        }
-      }
-
-      requestAnimationFrame(render);
     }
 
-    requestAnimationFrame(render);
+    // === Загальний цикл + лічильник FPS ===
+    let lastTs = 0;
+    let fpsLastTs = 0;
+    let fpsFrames = 0;
+
+    function loop(ts) {
+      if (!lastTs) {
+        lastTs = ts;
+        fpsLastTs = ts;
+      }
+
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      fpsFrames++;
+      const fpsDelta = ts - fpsLastTs;
+      if (fpsDelta >= 300) {
+        const fps = Math.round((fpsFrames * 1000) / fpsDelta);
+        fpsBadge.textContent = `${fps} FPS`;
+        fpsBadge.classList.toggle("fps-mid", fps >= 30 && fps < 50);
+        fpsBadge.classList.toggle("fps-low", fps < 30);
+        fpsFrames = 0;
+        fpsLastTs = ts;
+      }
+
+      if (activeScene === "block") {
+        renderBlock(dt);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
