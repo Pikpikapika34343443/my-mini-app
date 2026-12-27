@@ -17,16 +17,11 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #07090e;
+      background: #060206;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: #eef2f7;
     }
 
-    .hidden {
-      display: none !important;
-    }
-
-    /* Сцена 1: 3D Minecraft блок */
     #scene {
       position: fixed;
       inset: 0;
@@ -36,31 +31,6 @@
       z-index: 1;
     }
 
-    /* Сцена 2: Квітка */
-    #flower-wrap {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: radial-gradient(circle at 50% 48%, #1a1220 0%, #0d0d14 55%, #06060b 100%);
-      z-index: 1;
-    }
-
-    .flower {
-      width: min(70vw, 70vh, 360px);
-      height: min(70vw, 70vh, 360px);
-      animation: spin 10s linear infinite;
-      filter: drop-shadow(0 0 24px rgba(255, 105, 180, 0.35));
-      will-change: transform;
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    /* HUD: меню зліва, FPS справа */
     .hud {
       position: fixed;
       top: max(12px, env(safe-area-inset-top, 12px));
@@ -85,7 +55,7 @@
       padding: 8px 13px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(14, 18, 26, 0.72);
+      background: rgba(16, 12, 18, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: #eef2f7;
@@ -111,14 +81,14 @@
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 210px;
+      min-width: 215px;
       padding: 8px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(13, 17, 24, 0.88);
+      background: rgba(14, 12, 18, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       opacity: 0;
       transform: translateY(-6px) scale(0.97);
       transform-origin: top left;
@@ -138,7 +108,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: rgba(215, 224, 238, 0.55);
+      color: rgba(225, 215, 228, 0.55);
     }
 
     .menu-list {
@@ -168,7 +138,12 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
-    .menu-item.active {
+    .menu-item.active[data-id="flower"] {
+      background: rgba(255, 56, 92, 0.15);
+      border-color: rgba(255, 82, 114, 0.42);
+    }
+
+    .menu-item.active[data-id="block"] {
       background: rgba(108, 220, 96, 0.14);
       border-color: rgba(132, 240, 112, 0.38);
     }
@@ -187,7 +162,7 @@
 
     .item-sub {
       font-size: 11px;
-      color: rgba(215, 224, 238, 0.56);
+      color: rgba(220, 218, 232, 0.56);
     }
 
     .item-dot {
@@ -198,18 +173,22 @@
       flex-shrink: 0;
     }
 
-    .menu-item.active .item-dot {
+    .menu-item.active[data-id="flower"] .item-dot {
+      background: #ff4d6d;
+      box-shadow: 0 0 8px rgba(255, 77, 109, 0.9);
+    }
+
+    .menu-item.active[data-id="block"] .item-dot {
       background: #84f070;
       box-shadow: 0 0 8px rgba(132, 240, 112, 0.85);
     }
 
-    /* Лічильник FPS */
     .fps-badge {
       pointer-events: auto;
       padding: 7px 11px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(14, 18, 26, 0.72);
+      background: rgba(16, 12, 18, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       font-family: ui-monospace, "Roboto Mono", Menlo, Consolas, monospace;
@@ -227,36 +206,8 @@
   </style>
 </head>
 <body>
-  <!-- Сцена 1: 3D блок Minecraft із символів -->
   <canvas id="scene"></canvas>
 
-  <!-- Сцена 2: Квітка -->
-  <div id="flower-wrap" class="hidden">
-    <svg class="flower" viewBox="-120 -120 240 240" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="petalOuter" cx="50%" cy="25%" r="75%">
-          <stop offset="0%" stop-color="#ffb6d9" />
-          <stop offset="55%" stop-color="#ff5ea8" />
-          <stop offset="100%" stop-color="#c2185b" />
-        </radialGradient>
-        <radialGradient id="petalInner" cx="50%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#fff0f6" />
-          <stop offset="60%" stop-color="#ff85c0" />
-          <stop offset="100%" stop-color="#e91e63" />
-        </radialGradient>
-        <radialGradient id="centerGlow" cx="40%" cy="40%" r="60%">
-          <stop offset="0%" stop-color="#fff59d" />
-          <stop offset="55%" stop-color="#ffca28" />
-          <stop offset="100%" stop-color="#f57c00" />
-        </radialGradient>
-      </defs>
-      <g id="outer"></g>
-      <g id="inner"></g>
-      <circle cx="0" cy="0" r="22" fill="url(#centerGlow)" />
-    </svg>
-  </div>
-
-  <!-- Верхній інтерфейс -->
   <div class="hud">
     <div class="menu-wrap" id="menuWrap">
       <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">
@@ -282,53 +233,49 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      try {
-        tg.setHeaderColor?.("#07090e");
-        tg.setBackgroundColor?.("#07090e");
-      } catch (_) {}
     }
 
-    // === Список сцен (сюди легко додавати нові пункти) ===
     const SCENES = [
-      { id: "block",  name: "Блок Minecraft", sub: "3D из символов" },
-      { id: "flower", name: "Цветок",         sub: "Вращение SVG" }
+      { id: "flower", name: "Красный цветок", sub: "3D из символов" },
+      { id: "block",  name: "Блок Minecraft", sub: "3D из символов" }
     ];
 
-    let activeScene = "block";
+    let activeScene = "flower";
 
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d", { alpha: false });
-    const flowerWrap = document.getElementById("flower-wrap");
     const menuWrap = document.getElementById("menuWrap");
     const menuBtn = document.getElementById("menuBtn");
     const menuPanel = document.getElementById("menuPanel");
     const menuList = document.getElementById("menuList");
     const fpsBadge = document.getElementById("fpsBadge");
 
-    // === Ініціалізація квітки (SVG) ===
-    (function buildFlower() {
-      const ns = "http://www.w3.org/2000/svg";
-      const outer = document.getElementById("outer");
-      const inner = document.getElementById("inner");
+    const FONT_STACK = 'ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
 
-      function addPetal(parent, angle, rx, ry, cy, fill) {
-        const petal = document.createElementNS(ns, "ellipse");
-        petal.setAttribute("cx", "0");
-        petal.setAttribute("cy", cy);
-        petal.setAttribute("rx", rx);
-        petal.setAttribute("ry", ry);
-        petal.setAttribute("fill", fill);
-        petal.setAttribute("transform", `rotate(${angle})`);
-        parent.appendChild(petal);
+    function makeRamp(stops, steps) {
+      const out = [];
+      for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        const scaled = t * (stops.length - 1);
+        const lo = Math.floor(scaled);
+        const hi = Math.min(stops.length - 1, lo + 1);
+        const f = scaled - lo;
+        const r = Math.round(stops[lo][0] + (stops[hi][0] - stops[lo][0]) * f);
+        const g = Math.round(stops[lo][1] + (stops[hi][1] - stops[lo][1]) * f);
+        const b = Math.round(stops[lo][2] + (stops[hi][2] - stops[lo][2]) * f);
+        out.push(`rgb(${r},${g},${b})`);
       }
+      return out;
+    }
 
-      const count = 8;
-      for (let i = 0; i < count; i++) {
-        const angle = (360 / count) * i;
-        addPetal(outer, angle, 24, 52, -52, "url(#petalOuter)");
-        addPetal(inner, angle + 22.5, 16, 36, -38, "url(#petalInner)");
-      }
-    })();
+    function applyThemeForScene(id) {
+      const bg = id === "flower" ? "#060206" : "#07090e";
+      document.body.style.background = bg;
+      try {
+        tg?.setHeaderColor?.(bg);
+        tg?.setBackgroundColor?.(bg);
+      } catch (_) {}
+    }
 
     // === Меню ===
     function setMenuOpen(open) {
@@ -341,6 +288,7 @@
       for (const item of SCENES) {
         const btn = document.createElement("button");
         btn.type = "button";
+        btn.dataset.id = item.id;
         btn.className = "menu-item" + (item.id === activeScene ? " active" : "");
 
         const textWrap = document.createElement("span");
@@ -374,9 +322,7 @@
 
     function selectScene(id) {
       activeScene = id;
-      canvas.classList.toggle("hidden", id !== "block");
-      flowerWrap.classList.toggle("hidden", id !== "flower");
-      if (id === "block") resize();
+      applyThemeForScene(id);
       renderMenu();
     }
 
@@ -389,30 +335,491 @@
       if (!menuWrap.contains(e.target)) setMenuOpen(false);
     });
 
+    applyThemeForScene(activeScene);
     renderMenu();
 
-    // === 3D Minecraft блок (raycasting) ===
-    const bgCanvas = document.createElement("canvas");
-    const bgCtx = bgCanvas.getContext("2d", { alpha: false });
+    // =========================================================================
+    // Сцена 1: 3D Червона квітка (троянда) із символів зі світінням у темряві
+    // =========================================================================
+    const FLOWER_CHARS = ":-+=*#%@";
+    const FLOWER_RED_RAMP = makeRamp([
+      [58, 4, 16],
+      [136, 10, 32],
+      [222, 22, 54],
+      [255, 68, 92],
+      [255, 166, 180]
+    ], 16);
 
-    const CHARS = ":=+*#%@";
-    const FONT_STACK = 'ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
+    const FLOWER_GREEN_RAMP = makeRamp([
+      [14, 48, 22],
+      [34, 110, 46],
+      [72, 182, 74],
+      [152, 236, 136]
+    ], 16);
 
-    function makeRamp(stops, steps) {
-      const out = [];
-      for (let i = 0; i < steps; i++) {
-        const t = i / (steps - 1);
-        const scaled = t * (stops.length - 1);
-        const lo = Math.floor(scaled);
-        const hi = Math.min(stops.length - 1, lo + 1);
-        const f = scaled - lo;
-        const r = Math.round(stops[lo][0] + (stops[hi][0] - stops[lo][0]) * f);
-        const g = Math.round(stops[lo][1] + (stops[hi][1] - stops[lo][1]) * f);
-        const b = Math.round(stops[lo][2] + (stops[hi][2] - stops[lo][2]) * f);
-        out.push(`rgb(${r},${g},${b})`);
-      }
-      return out;
+    const FLOWER_PALETTE = FLOWER_RED_RAMP.concat(FLOWER_GREEN_RAMP);
+
+    function stemCenter(t) {
+      return [
+        0.10 * Math.sin(t * Math.PI * 1.1),
+        0.34 + t * 0.90,
+        0.04 * Math.sin(t * Math.PI * 0.8)
+      ];
     }
+
+    const flowerGeo = (function buildFlowerGeometry() {
+      const px = [], py = [], pz = [];
+      const nx = [], ny = [], nz = [];
+      const ao = [], rim = [], mat = [];
+      const Y_SHIFT = 0.36;
+
+      function pushPoint(p, n, aoVal, rimVal, mType) {
+        const nl = Math.hypot(n[0], n[1], n[2]) || 1;
+        px.push(p[0]);
+        py.push(p[1] - Y_SHIFT);
+        pz.push(p[2]);
+        nx.push(n[0] / nl);
+        ny.push(n[1] / nl);
+        nz.push(n[2] / nl);
+        ao.push(aoVal);
+        rim.push(rimVal);
+        mat.push(mType);
+      }
+
+      function addSurface(evalFn, uSteps, vSteps, uMin, uMax, vMin, vMax, aoFn, rimFn, mType, fallbackN) {
+        const eps = 0.008;
+        for (let iu = 0; iu <= uSteps; iu++) {
+          const u = uMin + (uMax - uMin) * (iu / uSteps);
+          for (let iv = 0; iv <= vSteps; iv++) {
+            const v = vMin + (vMax - vMin) * (iv / vSteps);
+            const p = evalFn(u, v);
+            const pu = evalFn(Math.min(uMax, u + eps), v);
+            const pv = evalFn(u, Math.min(vMax, v + eps));
+
+            const ux = pu[0] - p[0], uy = pu[1] - p[1], uz = pu[2] - p[2];
+            const vx = pv[0] - p[0], vy = pv[1] - p[1], vz = pv[2] - p[2];
+
+            let cnx = uy * vz - uz * vy;
+            let cny = uz * vx - ux * vz;
+            let cnz = ux * vy - uy * vx;
+
+            if (Math.hypot(cnx, cny, cnz) < 1e-6) {
+              const fb = fallbackN ? fallbackN(u, v) : [0, -1, 0];
+              cnx = fb[0]; cny = fb[1]; cnz = fb[2];
+            }
+
+            pushPoint(p, [cnx, cny, cnz], aoFn(u, v), rimFn(u, v), mType);
+          }
+        }
+      }
+
+      // 1. Щільний внутрішній бутон
+      addSurface(
+        (u, v) => {
+          const ang = v * Math.PI * 2;
+          const r = 0.02 + Math.sin(u * Math.PI * 0.72) * 0.11;
+          const y = 0.02 - u * 0.42;
+          return [r * Math.cos(ang), y, r * Math.sin(ang)];
+        },
+        10, 12, 0.02, 0.98, 0, 1,
+        (u) => 0.24 + u * 0.56,
+        (u) => Math.max(0, (u - 0.75) / 0.25) * 0.65,
+        0,
+        (u, v) => [Math.cos(v * Math.PI * 2), -0.4, Math.sin(v * Math.PI * 2)]
+      );
+
+      // 2. 18 багатошарових пелюсток по золотому куту
+      const NUM_PETALS = 18;
+      const GOLDEN_ANGLE = 2.399963229728653;
+
+      for (let k = 0; k < NUM_PETALS; k++) {
+        const m = k / (NUM_PETALS - 1);
+        const baseAngle = k * GOLDEN_ANGLE;
+        const rBase = 0.04 + m * 0.16;
+        const flare = 0.18 + Math.pow(m, 0.88) * 0.82;
+        const len = 0.56 + m * 0.30;
+        const yBase = 0.05 + m * 0.11;
+        const spanBase = 0.72 + (1 - m) * 0.28;
+
+        addSurface(
+          (u, v) => {
+            const tu = Math.pow(Math.max(u, 0.0001), 0.72);
+            const wProfile = Math.pow(Math.max(0, Math.sin(tu * Math.PI)), 0.56);
+            const theta = baseAngle + v * spanBase * wProfile;
+
+            const uPow = Math.pow(u, 0.84);
+            const tipCurl = (0.10 + 0.19 * m) * Math.pow(u, 2.7) * (1 - 0.42 * v * v);
+            const ruffle = 0.022 * Math.sin(v * Math.PI * 1.5) * u * u;
+            const r = rBase + Math.sin(flare) * len * uPow + tipCurl + ruffle;
+
+            const droop = (0.04 + 0.17 * m) * Math.pow(u, 2.9) * (1 - 0.38 * v * v);
+            const y = yBase - Math.cos(flare) * len * Math.pow(u, 0.82) + droop;
+
+            return [r * Math.cos(theta), y, r * Math.sin(theta)];
+          },
+          20, 22, 0.04, 0.99, -0.95, 0.95,
+          (u) => Math.min(1, 0.16 + 0.36 * m + 0.54 * Math.pow(u, 0.95)),
+          (u, v) => Math.max(0, (u - 0.78) / 0.22) * (0.62 + 0.38 * (1 - v * v)),
+          0,
+          (u, v) => {
+            const th = baseAngle + v * 0.4;
+            return [Math.cos(th), -0.35, Math.sin(th)];
+          }
+        );
+      }
+
+      // 3. Зелена чашечка (під бутоном)
+      addSurface(
+        (u, v) => {
+          const ang = v * Math.PI * 2;
+          const r = 0.055 + Math.pow(1 - u, 0.65) * 0.165;
+          const y = 0.15 + u * 0.21;
+          return [r * Math.cos(ang), y, r * Math.sin(ang)];
+        },
+        8, 16, 0, 1, 0, 1,
+        (u) => 0.65 + (1 - u) * 0.25,
+        () => 0,
+        1,
+        (u, v) => [Math.cos(v * Math.PI * 2), 0.35, Math.sin(v * Math.PI * 2)]
+      );
+
+      // 4. 5 зелених чашолистків
+      for (let s = 0; s < 5; s++) {
+        const sAng = (s * Math.PI * 2) / 5 + 0.3;
+        const dx = Math.cos(sAng), dz = Math.sin(sAng);
+        const sxPerp = -dz, szPerp = dx;
+
+        addSurface(
+          (u, v) => {
+            const w = 0.11 * (1 - u) * (0.35 + 0.65 * Math.sin(Math.min(1, u * 1.4) * Math.PI));
+            const r = 0.17 + u * 0.40;
+            const y = 0.21 - 0.13 * u + 0.14 * u * u * u;
+            return [dx * r + sxPerp * v * w, y, dz * r + szPerp * v * w];
+          },
+          10, 5, 0, 0.98, -1, 1,
+          (u) => 0.68 + u * 0.26,
+          (u) => Math.max(0, (u - 0.7) / 0.3) * 0.3,
+          1,
+          () => [dx, -0.5, dz]
+        );
+      }
+
+      // 5. Вигнуте стебло
+      addSurface(
+        (u, v) => {
+          const [cx, cy, cz] = stemCenter(u);
+          const ang = v * Math.PI * 2;
+          const r = 0.046 - u * 0.008;
+          return [cx + r * Math.cos(ang), cy, cz + r * Math.sin(ang)];
+        },
+        24, 10, 0, 1, 0, 1,
+        (u) => 0.58 + u * 0.26,
+        () => 0,
+        1,
+        (u, v) => [Math.cos(v * Math.PI * 2), 0, Math.sin(v * Math.PI * 2)]
+      );
+
+      // 6. Два листки
+      function addLeaf(tAttach, angle, length, maxWidth, droop) {
+        const [ox, oy, oz] = stemCenter(tAttach);
+        const dx = Math.cos(angle), dz = Math.sin(angle);
+        const lxPerp = -dz, lzPerp = dx;
+
+        addSurface(
+          (u, v) => {
+            const w = maxWidth * Math.sin(Math.pow(Math.max(u, 0.0001), 0.72) * Math.PI);
+            const serrate = 1 + 0.06 * Math.sin(u * Math.PI * 6);
+            const side = v * w * serrate;
+            const fwd = u * length;
+            const yArch = -0.14 * Math.sin(u * Math.PI * 0.85) + droop * u * u + 0.04 * Math.abs(v) * Math.sin(u * Math.PI);
+            return [ox + dx * fwd + lxPerp * side, oy + yArch, oz + dz * fwd + lzPerp * side];
+          },
+          18, 12, 0.03, 0.99, -0.96, 0.96,
+          (u) => 0.62 + u * 0.34,
+          (u) => Math.max(0, (u - 0.75) / 0.25) * 0.35,
+          1,
+          () => [0, -1, 0]
+        );
+      }
+
+      addLeaf(0.36, -2.65, 0.58, 0.22, 0.24);
+      addLeaf(0.62,  0.42, 0.52, 0.20, 0.22);
+
+      return {
+        count: px.length,
+        px: Float32Array.from(px),
+        py: Float32Array.from(py),
+        pz: Float32Array.from(pz),
+        nx: Float32Array.from(nx),
+        ny: Float32Array.from(ny),
+        nz: Float32Array.from(nz),
+        ao: Float32Array.from(ao),
+        rim: Float32Array.from(rim),
+        mat: Uint8Array.from(mat)
+      };
+    })();
+
+    // === Кеші фонів і адаптивні буфери ===
+    const blockBgCanvas = document.createElement("canvas");
+    const blockBgCtx = blockBgCanvas.getContext("2d", { alpha: false });
+    const flowerBgCanvas = document.createElement("canvas");
+    const flowerBgCtx = flowerBgCanvas.getContext("2d", { alpha: false });
+
+    let W = 0, H = 0, DPR = 1, minSide = 0;
+    let cellW = 7, cellH = 8, fontSize = 10;
+    let blockFocal = 360, flowerFocal = 380;
+    let fCols = 0, fRows = 0;
+    let fZBuf = new Float32Array(0);
+    let fCharBuf = new Uint8Array(0);
+    let fColorIdx = new Uint8Array(0);
+
+    let blockParticles = [];
+    let emberParticles = [];
+
+    function initParticles() {
+      blockParticles = Array.from({ length: 34 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.4 + 0.5,
+        vy: -(Math.random() * 12 + 5),
+        vx: (Math.random() - 0.5) * 6,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      emberParticles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.8 + 0.6,
+        vy: -(Math.random() * 18 + 6),
+        vx: (Math.random() - 0.5) * 10,
+        phase: Math.random() * Math.PI * 2,
+        warm: Math.random() > 0.22
+      }));
+    }
+
+    function buildBgCaches() {
+      blockBgCanvas.width = flowerBgCanvas.width = Math.max(1, W);
+      blockBgCanvas.height = flowerBgCanvas.height = Math.max(1, H);
+
+      const bgB = blockBgCtx.createRadialGradient(
+        W * 0.5, H * 0.44, 10,
+        W * 0.5, H * 0.5, Math.max(W, H) * 0.8
+      );
+      bgB.addColorStop(0, "#161b26");
+      bgB.addColorStop(0.5, "#0b0e15");
+      bgB.addColorStop(1, "#04060a");
+      blockBgCtx.fillStyle = bgB;
+      blockBgCtx.fillRect(0, 0, W, H);
+
+      const bgF = flowerBgCtx.createRadialGradient(
+        W * 0.5, H * 0.46, 12,
+        W * 0.5, H * 0.5, Math.max(W, H) * 0.78
+      );
+      bgF.addColorStop(0, "#1d0710");
+      bgF.addColorStop(0.42, "#0d0308");
+      bgF.addColorStop(1, "#040104");
+      flowerBgCtx.fillStyle = bgF;
+      flowerBgCtx.fillRect(0, 0, W, H);
+    }
+
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 3);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      minSide = Math.min(W, H);
+
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      cellW = Math.max(5.5, Math.min(10.5, (minSide * 0.62) / 38));
+      cellH = cellW * 1.12;
+      fontSize = cellW * 1.48;
+      blockFocal = minSide * 0.96;
+      flowerFocal = minSide * 1.04;
+
+      fCols = Math.ceil(W / cellW) + 2;
+      fRows = Math.ceil(H / cellH) + 2;
+      const total = fCols * fRows;
+      fZBuf = new Float32Array(total);
+      fCharBuf = new Uint8Array(total);
+      fColorIdx = new Uint8Array(total);
+
+      buildBgCaches();
+      if (blockParticles.length === 0) initParticles();
+    }
+
+    window.addEventListener("resize", resize);
+    if (tg?.onEvent) tg.onEvent("viewportChanged", resize);
+    resize();
+
+    // === Рендер червоної квітки ===
+    const F_DIST = 4.1;
+    const F_SUN_X = -0.34, F_SUN_Y = -0.78, F_SUN_Z = -0.52;
+    const F_FILL_X = 0.52, F_FILL_Y = -0.10, F_FILL_Z = -0.84;
+
+    let fYaw = 0.35;
+    let fPitch = 0.48;
+    let fTime = 0;
+
+    function renderFlower(dt) {
+      fTime += dt;
+      fYaw += dt * 0.62;
+      fPitch = 0.48 + Math.sin(fTime * 0.65) * 0.14;
+      const bob = Math.sin(fTime * 1.55);
+
+      const cx = W * 0.5;
+      const cy = H * 0.50 + bob * (minSide * 0.016);
+
+      ctx.drawImage(flowerBgCanvas, 0, 0, W, H);
+
+      // М'яке рубінове світіння позаду бутона
+      const cosY = Math.cos(fYaw), sinY = Math.sin(fYaw);
+      const cosP = Math.cos(fPitch), sinP = Math.sin(fPitch);
+
+      const headY = -0.44;
+      const headWy = headY * cosP;
+      const headWz = headY * sinP + F_DIST;
+      const headSy = cy + (headWy * flowerFocal) / headWz;
+      const pulse = 0.94 + Math.sin(fTime * 1.9) * 0.06;
+      const auraR = minSide * 0.38 * pulse;
+
+      const aura = ctx.createRadialGradient(cx, headSy, 6, cx, headSy, auraR);
+      aura.addColorStop(0, "rgba(255, 38, 76, 0.28)");
+      aura.addColorStop(0.42, "rgba(180, 14, 48, 0.12)");
+      aura.addColorStop(0.75, "rgba(95, 6, 26, 0.04)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, W, H);
+
+      // Дрібні світні іскри в темряві
+      for (let i = 0; i < emberParticles.length; i++) {
+        const p = emberParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.y < -10) {
+          p.y = H + 10;
+          p.x = Math.random() * W;
+        }
+        if (p.x < -10) p.x = W + 10;
+        if (p.x > W + 10) p.x = -10;
+
+        const alpha = 0.16 + (Math.sin(fTime * 2.1 + p.phase) * 0.5 + 0.5) * 0.45;
+        ctx.fillStyle = p.warm
+          ? `rgba(255,96,124,${alpha.toFixed(2)})`
+          : `rgba(255,196,208,${(alpha * 0.65).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Очищаємо буфери квітки
+      fZBuf.fill(0);
+      fCharBuf.fill(0);
+
+      const { count, px, py, pz, nx, ny, nz, ao, rim, mat } = flowerGeo;
+      const maxChar = FLOWER_CHARS.length - 1;
+      const invCellW = 1 / cellW;
+      const invCellH = 1 / cellH;
+
+      let minGX = fCols, maxGX = 0, minGY = fRows, maxGY = 0;
+
+      for (let i = 0; i < count; i++) {
+        const x = px[i], y = py[i], z = pz[i];
+
+        const x1 = x * cosY + z * sinY;
+        const z1 = -x * sinY + z * cosY;
+        const wy = y * cosP - z1 * sinP;
+        const wz = y * sinP + z1 * cosP + F_DIST;
+
+        const ooz = 1 / wz;
+        const sx = cx + x1 * flowerFocal * ooz;
+        const sy = cy + wy * flowerFocal * ooz;
+
+        const gx = Math.floor(sx * invCellW);
+        const gy = Math.floor(sy * invCellH);
+        if (gx < 0 || gx >= fCols || gy < 0 || gy >= fRows) continue;
+
+        const idx = gx + gy * fCols;
+        if (ooz > fZBuf[idx]) {
+          fZBuf[idx] = ooz;
+
+          const lnx = nx[i], lny = ny[i], lnz = nz[i];
+          const nx1 = lnx * cosY + lnz * sinY;
+          const nz1 = -lnx * sinY + lnz * cosY;
+          let wnx = nx1;
+          let wny = lny * cosP - nz1 * sinP;
+          let wnz = lny * sinP + nz1 * cosP;
+
+          // Двостороннє освітлення пелюсток і листків
+          if (wnz > 0) {
+            wnx = -wnx;
+            wny = -wny;
+            wnz = -wnz;
+          }
+
+          let sun = wnx * F_SUN_X + wny * F_SUN_Y + wnz * F_SUN_Z;
+          if (sun < 0) sun = 0;
+          let fill = wnx * F_FILL_X + wny * F_FILL_Y + wnz * F_FILL_Z;
+          if (fill < 0) fill = 0;
+          const viewLit = -wnz;
+
+          const mType = mat[i];
+          let b;
+          if (mType === 0) {
+            b = (0.18 + sun * 0.52 + fill * 0.16 + viewLit * 0.16) * ao[i] + rim[i] * 0.24;
+          } else {
+            b = (0.22 + sun * 0.54 + fill * 0.18 + viewLit * 0.12) * ao[i] + rim[i] * 0.12;
+          }
+
+          if (b < 0.05) b = 0.05;
+          else if (b > 1) b = 1;
+
+          const chIdx = Math.min(maxChar, Math.max(0, Math.round(b * maxChar)));
+          const shadeIdx = Math.min(15, Math.max(0, Math.round(b * 15)));
+
+          fCharBuf[idx] = chIdx + 1;
+          fColorIdx[idx] = (mType === 1 ? 16 : 0) + shadeIdx;
+
+          if (gx < minGX) minGX = gx;
+          if (gx > maxGX) maxGX = gx;
+          if (gy < minGY) minGY = gy;
+          if (gy > maxGY) maxGY = gy;
+        }
+      }
+
+      if (minGX > maxGX) return;
+
+      ctx.font = `700 ${fontSize}px ${FONT_STACK}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      let lastColor = "";
+      const halfW = cellW * 0.5;
+      const halfH = cellH * 0.5;
+
+      for (let gy = minGY; gy <= maxGY; gy++) {
+        const drawY = gy * cellH + halfH;
+        const rowOff = gy * fCols;
+        for (let gx = minGX; gx <= maxGX; gx++) {
+          const idx = rowOff + gx;
+          const cRaw = fCharBuf[idx];
+          if (cRaw === 0) continue;
+
+          const color = FLOWER_PALETTE[fColorIdx[idx]];
+          if (color !== lastColor) {
+            ctx.fillStyle = color;
+            lastColor = color;
+          }
+          ctx.fillText(FLOWER_CHARS[cRaw - 1], gx * cellW + halfW, drawY);
+        }
+      }
+    }
+
+    // =========================================================================
+    // Сцена 2: 3D Minecraft блок (raycasting)
+    // =========================================================================
+    const BLOCK_CHARS = ":=+*#%@";
 
     const GRASS_RAMP = makeRamp([
       [48, 130, 38],
@@ -512,74 +919,21 @@
     const TEX_SIDE = compileTex(TEX_SIDE_RAW);
     const TEX_BOT = compileTex(TEX_BOT_RAW);
 
-    let W = 0, H = 0, DPR = 1, minSide = 0;
-    let cellW = 7, cellH = 8, fontSize = 10;
-    let focal = 360;
+    const B_DIST = 5.2;
+    const B_SUN_X = -0.36, B_SUN_Y = -0.80, B_SUN_Z = -0.48;
+    const B_FILL_X = 0.46, B_FILL_Y = -0.14, B_FILL_Z = -0.88;
 
-    let particles = [];
-    function initParticles() {
-      particles = Array.from({ length: 34 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: Math.random() * 1.4 + 0.5,
-        vy: -(Math.random() * 12 + 5),
-        vx: (Math.random() - 0.5) * 6,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
+    let bYaw = 0.65;
+    let bPitch = 0.44;
+    let bTime = 0;
 
-    function buildBgCache() {
-      bgCanvas.width = Math.max(1, W);
-      bgCanvas.height = Math.max(1, H);
-      const grad = bgCtx.createRadialGradient(
-        W * 0.5, H * 0.44, 10,
-        W * 0.5, H * 0.5, Math.max(W, H) * 0.8
-      );
-      grad.addColorStop(0, "#161b26");
-      grad.addColorStop(0.5, "#0b0e15");
-      grad.addColorStop(1, "#04060a");
-      bgCtx.fillStyle = grad;
-      bgCtx.fillRect(0, 0, W, H);
-    }
-
-    function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 3);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      minSide = Math.min(W, H);
-
-      canvas.width = Math.floor(W * DPR);
-      canvas.height = Math.floor(H * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-      cellW = Math.max(5.5, Math.min(10.5, (minSide * 0.62) / 38));
-      cellH = cellW * 1.12;
-      fontSize = cellW * 1.48;
-      focal = minSide * 0.96;
-
-      buildBgCache();
-      if (particles.length === 0) initParticles();
-    }
-
-    window.addEventListener("resize", resize);
-    if (tg?.onEvent) tg.onEvent("viewportChanged", resize);
-    resize();
-
-    const DIST = 5.2;
-    const SUN_X = -0.36, SUN_Y = -0.80, SUN_Z = -0.48;
-    const FILL_X = 0.46, FILL_Y = -0.14, FILL_Z = -0.88;
-
-    let yaw = 0.65;
-    let pitch = 0.44;
-    let time = 0;
-
-    function pickColor(mat, brightness) {
+    function pickBlockColor(mat, brightness) {
       const ramp = mat === 0 ? GRASS_RAMP : mat === 2 ? STONE_RAMP : DIRT_RAMP;
       const idx = Math.max(0, Math.min(ramp.length - 1, Math.round(brightness * (ramp.length - 1))));
       return ramp[idx];
     }
 
-    function drawShadow(cx, baseY, rx) {
+    function drawBlockShadow(cx, baseY, rx) {
       const ry = rx * 0.23;
       ctx.save();
       ctx.translate(cx, baseY);
@@ -596,19 +950,19 @@
     }
 
     function renderBlock(dt) {
-      time += dt;
-      yaw += dt * 0.68;
-      pitch = 0.44 + Math.sin(time * 0.72) * 0.09;
-      const bob = Math.sin(time * 1.85);
+      bTime += dt;
+      bYaw += dt * 0.68;
+      bPitch = 0.44 + Math.sin(bTime * 0.72) * 0.09;
+      const bob = Math.sin(bTime * 1.85);
 
       const cx = W * 0.5;
       const baseCy = H * 0.46;
       const cy = baseCy + bob * (minSide * 0.018);
 
-      ctx.drawImage(bgCanvas, 0, 0, W, H);
+      ctx.drawImage(blockBgCanvas, 0, 0, W, H);
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+      for (let i = 0; i < blockParticles.length; i++) {
+        const p = blockParticles[i];
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         if (p.y < -8) {
@@ -618,19 +972,19 @@
         if (p.x < -8) p.x = W + 8;
         if (p.x > W + 8) p.x = -8;
 
-        const alpha = 0.14 + (Math.sin(time * 1.7 + p.phase) * 0.5 + 0.5) * 0.28;
+        const alpha = 0.14 + (Math.sin(bTime * 1.7 + p.phase) * 0.5 + 0.5) * 0.28;
         ctx.fillStyle = `rgba(210,222,240,${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      drawShadow(cx, baseCy + minSide * 0.365, minSide * (0.21 - bob * 0.022));
+      drawBlockShadow(cx, baseCy + minSide * 0.365, minSide * (0.21 - bob * 0.022));
 
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const cosY = Math.cos(bYaw), sinY = Math.sin(bYaw);
+      const cosP = Math.cos(bPitch), sinP = Math.sin(bPitch);
 
-      const owz = -DIST;
+      const owz = -B_DIST;
       const oly = owz * sinP;
       const oz1 = owz * cosP;
       const olx = -oz1 * sinY;
@@ -643,9 +997,9 @@
             const x1 = sx * cosY + sz * sinY;
             const z1 = -sx * sinY + sz * cosY;
             const wy = sy * cosP - z1 * sinP;
-            const wz = sy * sinP + z1 * cosP + DIST;
-            const px = (x1 * focal) / wz;
-            const py = (wy * focal) / wz;
+            const wz = sy * sinP + z1 * cosP + B_DIST;
+            const px = (x1 * blockFocal) / wz;
+            const py = (wy * blockFocal) / wz;
             if (px < minX) minX = px;
             if (px > maxX) maxX = px;
             if (py < minY) minY = py;
@@ -664,18 +1018,18 @@
       ctx.textBaseline = "middle";
 
       let lastColor = "";
-      const maxCharIdx = CHARS.length - 1;
+      const maxCharIdx = BLOCK_CHARS.length - 1;
 
       for (let gy = minGY; gy <= maxGY; gy++) {
         const syScreen = gy * cellH;
-        const dwy = syScreen / focal;
+        const dwy = syScreen / blockFocal;
         const dy1 = dwy * cosP + sinP;
         const dz1 = -dwy * sinP + cosP;
         const drawY = cy + syScreen;
 
         for (let gx = minGX; gx <= maxGX; gx++) {
           const sxScreen = gx * cellW;
-          const dwx = sxScreen / focal;
+          const dwx = sxScreen / blockFocal;
 
           const dlx = dwx * cosY - dz1 * sinY;
           const dly = dy1;
@@ -758,8 +1112,8 @@
           const wny = lny * cosP - nz1 * sinP;
           const wnz = lny * sinP + nz1 * cosP;
 
-          const sun = Math.max(0, wnx * SUN_X + wny * SUN_Y + wnz * SUN_Z);
-          const fill = Math.max(0, wnx * FILL_X + wny * FILL_Y + wnz * FILL_Z);
+          const sun = Math.max(0, wnx * B_SUN_X + wny * B_SUN_Y + wnz * B_SUN_Z);
+          const fill = Math.max(0, wnx * B_FILL_X + wny * B_FILL_Y + wnz * B_FILL_Z);
 
           const edgeDist = Math.max(Math.abs(u), Math.abs(v));
           const isBorder = edgeDist > 0.91;
@@ -770,7 +1124,7 @@
           else if (isBorder) brightness += 0.10;
           brightness = Math.max(0.18, Math.min(1, brightness));
 
-          const color = pickColor(cell.mat, brightness);
+          const color = pickBlockColor(cell.mat, brightness);
           if (color !== lastColor) {
             ctx.fillStyle = color;
             lastColor = color;
@@ -780,7 +1134,7 @@
           if (isBorder && chIdx < maxCharIdx - 1) chIdx = maxCharIdx - 1;
           if (isCorner) chIdx = maxCharIdx;
 
-          ctx.fillText(CHARS[chIdx], cx + sxScreen, drawY);
+          ctx.fillText(BLOCK_CHARS[chIdx], cx + sxScreen, drawY);
         }
       }
     }
@@ -810,7 +1164,9 @@
         fpsLastTs = ts;
       }
 
-      if (activeScene === "block") {
+      if (activeScene === "flower") {
+        renderFlower(dt);
+      } else {
         renderBlock(dt);
       }
 
