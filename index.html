@@ -2,8 +2,8 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rose</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft блок</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
@@ -12,436 +12,128 @@
       box-sizing: border-box;
     }
 
-    html, body {
-      width: 100%;
-      height: 100%;
+    :root {
+      --size: min(44vw, 44vh, 210px);
+      --half: calc(var(--size) / 2);
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 48%, #3a1220 0%, #200912 36%, #0b0307 72%, #050204 100%);
-      user-select: none;
-      -webkit-user-select: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--tg-theme-bg-color, #121218);
+      perspective: 900px;
     }
 
-    canvas {
-      position: fixed;
-      inset: 0;
-      display: block;
+    .scene {
+      width: var(--size);
+      height: var(--size);
+      transform-style: preserve-3d;
+      animation: spin 7s linear infinite;
     }
 
-    #glow {
-      filter: blur(15px);
-      opacity: 0.92;
-      pointer-events: none;
+    .face {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      background-size: 100% 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      backface-visibility: hidden;
     }
 
-    #main {
-      pointer-events: none;
+    .front  { transform: translateZ(var(--half)); }
+    .back   { transform: rotateY(180deg) translateZ(var(--half)); }
+    .right  { transform: rotateY(90deg) translateZ(var(--half)); filter: brightness(0.88); }
+    .left   { transform: rotateY(-90deg) translateZ(var(--half)); filter: brightness(0.82); }
+    .top    { transform: rotateX(90deg) translateZ(var(--half)); filter: brightness(1.06); }
+    .bottom { transform: rotateX(-90deg) translateZ(var(--half)); filter: brightness(0.62); }
+
+    @keyframes spin {
+      0% {
+        transform: rotateX(-24deg) rotateY(0deg);
+      }
+      50% {
+        transform: rotateX(-16deg) rotateY(180deg);
+      }
+      100% {
+        transform: rotateX(-24deg) rotateY(360deg);
+      }
     }
   </style>
 </head>
 <body>
-  <canvas id="bg"></canvas>
-  <canvas id="glow"></canvas>
-  <canvas id="main"></canvas>
+  <div class="scene" id="block">
+    <div class="face front" data-type="side"></div>
+    <div class="face back" data-type="side"></div>
+    <div class="face right" data-type="side"></div>
+    <div class="face left" data-type="side"></div>
+    <div class="face top" data-type="top"></div>
+    <div class="face bottom" data-type="bottom"></div>
+  </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor("#0b0307");
-      if (tg.setBackgroundColor) tg.setBackgroundColor("#0b0307");
     }
 
-    // Віртуальна сітка ASCII-рендеру (щільна, як на скріншоті)
-    const COLS = 88;
-    const ROWS = 82;
-    const GRID_SIZE = COLS * ROWS;
-    const CHARS = ".,-~:;=!*#$@";
-    const CAM_DIST = 3.25;
-
-    // Шари пелюсток троянди від тугого бутона всередині до широких зовнішніх пелюсток
-    const LAYERS = [
-      { k: 5,  r0: 0.045, z0: 0.08,  len: 0.24, span: 0.92, t0: 0.08, t1: 0.24, bend: 0.22, curl: 0.04, norm: 0.00, nu: 16, nv: 13 },
-      { k: 6,  r0: 0.085, z0: 0.05,  len: 0.32, span: 0.78, t0: 0.14, t1: 0.40, bend: 0.28, curl: 0.08, norm: 0.17, nu: 18, nv: 14 },
-      { k: 7,  r0: 0.135, z0: 0.02,  len: 0.41, span: 0.68, t0: 0.22, t1: 0.56, bend: 0.34, curl: 0.13, norm: 0.33, nu: 20, nv: 16 },
-      { k: 8,  r0: 0.185, z0: -0.02, len: 0.49, span: 0.59, t0: 0.30, t1: 0.73, bend: 0.40, curl: 0.18, norm: 0.50, nu: 22, nv: 17 },
-      { k: 9,  r0: 0.235, z0: -0.06, len: 0.56, span: 0.52, t0: 0.39, t1: 0.90, bend: 0.45, curl: 0.22, norm: 0.67, nu: 24, nv: 18 },
-      { k: 11, r0: 0.285, z0: -0.10, len: 0.62, span: 0.42, t0: 0.48, t1: 1.07, bend: 0.50, curl: 0.25, norm: 0.83, nu: 26, nv: 19 },
-      { k: 12, r0: 0.335, z0: -0.15, len: 0.66, span: 0.38, t0: 0.58, t1: 1.24, bend: 0.54, curl: 0.27, norm: 1.00, nu: 28, nv: 20 }
-    ];
-
-    // Золотиста серединка (спіраль тичинок)
-    const STAMENS = [];
-    for (let i = 0; i < 38; i++) {
-      const f = i / 38;
-      const r = 0.008 + 0.052 * Math.sqrt(f);
-      const ang = i * 2.39996;
-      STAMENS.push({
-        x: r * Math.cos(ang),
-        y: r * Math.sin(ang),
-        z: 0.15 + 0.035 * (1 - f),
-        bright: 0.65 + 0.35 * ((i * 7) % 5) / 4
-      });
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    // Ледь помітні розмиті пилинки на фоні
-    const BOKEH = Array.from({ length: 14 }, (_, i) => ({
-      x: (i * 0.6180339 + 0.13) % 1,
-      y: (i * 0.381966 + 0.27) % 1,
-      r: 3 + (i % 4) * 2.6,
-      spd: 0.006 + (i % 5) * 0.003,
-      phase: i * 1.4,
-      alpha: 0.04 + (i % 3) * 0.035
-    }));
+    const grassPalette = ["#5ea83b", "#4f962f", "#6ab844", "#448327", "#73c24b"];
+    const dirtPalette  = ["#866043", "#79553a", "#966c4a", "#6e4c32", "#a07552"];
+    const stoneDot     = "#7f7f7f";
 
-    const bgCanvas = document.getElementById("bg");
-    const bgCtx = bgCanvas.getContext("2d");
-    const glowCanvas = document.getElementById("glow");
-    glowCanvas.width = COLS;
-    glowCanvas.height = ROWS;
-    const glowCtx = glowCanvas.getContext("2d");
-    const glowImg = glowCtx.createImageData(COLS, ROWS);
-    const glowData = glowImg.data;
-    const mainCanvas = document.getElementById("main");
-    const mainCtx = mainCanvas.getContext("2d");
+    function makeTexture(type) {
+      const size = 16;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
 
-    // Буфери без зайвих алокацій у циклі
-    const zbuf = new Float32Array(GRID_SIZE);
-    const rBuf = new Uint8Array(GRID_SIZE);
-    const gBuf = new Uint8Array(GRID_SIZE);
-    const bBuf = new Uint8Array(GRID_SIZE);
-    const lumBuf = new Float32Array(GRID_SIZE);
-    const charBuf = new Int8Array(GRID_SIZE);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          let color;
 
-    const MAX_PTS = 28 * 20;
-    const vxArr = new Float32Array(MAX_PTS);
-    const vyArr = new Float32Array(MAX_PTS);
-    const vzArr = new Float32Array(MAX_PTS);
-
-    let vw = 0, vh = 0, dpr = 1;
-    let boxX = 0, boxY = 0, boxW = 0, boxH = 0;
-    let cellW = 0, cellH = 0, fontStr = "";
-
-    function resize() {
-      vw = window.innerWidth;
-      vh = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      bgCanvas.width = vw * dpr;
-      bgCanvas.height = vh * dpr;
-      bgCanvas.style.width = vw + "px";
-      bgCanvas.style.height = vh + "px";
-      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      mainCanvas.width = vw * dpr;
-      mainCanvas.height = vh * dpr;
-      mainCanvas.style.width = vw + "px";
-      mainCanvas.style.height = vh + "px";
-      mainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const size = Math.min(vw, vh) * 0.94;
-      boxW = size;
-      boxH = size * (ROWS / COLS);
-      boxX = (vw - boxW) * 0.5;
-      boxY = (vh - boxH) * 0.5;
-
-      glowCanvas.style.left = boxX + "px";
-      glowCanvas.style.top = boxY + "px";
-      glowCanvas.style.width = boxW + "px";
-      glowCanvas.style.height = boxH + "px";
-
-      cellW = boxW / COLS;
-      cellH = boxH / ROWS;
-      const fontSize = Math.max(4, cellW * 1.38);
-      fontStr = `600 ${fontSize.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-    }
-
-    window.addEventListener("resize", resize);
-    resize();
-
-    function easeOutCubic(x) {
-      const c = x < 0 ? 0 : x > 1 ? 1 : x;
-      return 1 - (1 - c) * (1 - c) * (1 - c);
-    }
-
-    // Джерела світла (основне зверху-зліва-спереду, як на скріншоті)
-    const L1x = -0.52, L1y = 0.56, L1z = 0.65;
-    const L2x = 0.54,  L2y = -0.34, L2z = 0.77;
-
-    const rgbOut = [0, 0, 0];
-    function shadeRose(b) {
-      if (b < 0.25) {
-        const t = b / 0.25;
-        rgbOut[0] = 38 + t * 76;
-        rgbOut[1] = 3 + t * 9;
-        rgbOut[2] = 11 + t * 20;
-      } else if (b < 0.56) {
-        const t = (b - 0.25) / 0.31;
-        rgbOut[0] = 114 + t * 96;
-        rgbOut[1] = 12 + t * 30;
-        rgbOut[2] = 31 + t * 44;
-      } else if (b < 0.80) {
-        const t = (b - 0.56) / 0.24;
-        rgbOut[0] = 210 + t * 36;
-        rgbOut[1] = 42 + t * 88;
-        rgbOut[2] = 75 + t * 78;
-      } else {
-        const t = (b - 0.80) / 0.20;
-        rgbOut[0] = 246 + t * 9;
-        rgbOut[1] = 130 + t * 102;
-        rgbOut[2] = 153 + t * 84;
-      }
-    }
-
-    function drawBackground(t) {
-      bgCtx.clearRect(0, 0, vw, vh);
-      for (let i = 0; i < BOKEH.length; i++) {
-        const p = BOKEH[i];
-        const x = ((p.x + Math.sin(t * 0.18 + p.phase) * 0.03) % 1) * vw;
-        const y = ((p.y - t * p.spd + 10) % 1) * vh;
-        const rad = p.r * (0.85 + 0.15 * Math.sin(t * 0.7 + p.phase));
-        const g = bgCtx.createRadialGradient(x, y, 0, x, y, rad * 4);
-        g.addColorStop(0, `rgba(255, 110, 145, ${p.alpha})`);
-        g.addColorStop(1, "rgba(255, 110, 145, 0)");
-        bgCtx.fillStyle = g;
-        bgCtx.beginPath();
-        bgCtx.arc(x, y, rad * 4, 0, Math.PI * 2);
-        bgCtx.fill();
-      }
-    }
-
-    const startTime = performance.now();
-
-    function render(now) {
-      const t = (now - startTime) * 0.001;
-
-      // Плавне розкриття бутона, далі — нескінченне легке "дихання"
-      const bloom = t < 4.5
-        ? 0.22 + 0.78 * easeOutCubic((t - 0.1) / 4.2)
-        : 0.94 + 0.06 * Math.cos((t - 4.5) * 0.65);
-
-      const yaw = t * 0.45;
-      const pitch = 0.26 + 0.07 * Math.sin(t * 0.36);
-
-      const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
-      const cp = Math.cos(pitch), sp = Math.sin(pitch);
-
-      zbuf.fill(Infinity);
-      charBuf.fill(-1);
-      glowData.fill(0);
-
-      const halfC = COLS * 0.5;
-      const halfR = ROWS * 0.5;
-      const scaleX = COLS * 0.355;
-      const scaleY = ROWS * 0.365;
-
-      // Побудова та z-буферний рендер усіх пелюсток
-      for (let li = 0; li < LAYERS.length; li++) {
-        const L = LAYERS[li];
-        const nu = L.nu;
-        const nv = L.nv;
-        const tilt = L.t0 + (L.t1 - L.t0) * bloom;
-        const len = L.len * (0.86 + 0.14 * bloom);
-        const layerAngleOffset = li * 2.39996;
-        const bendScaled = L.bend * (0.35 + 0.65 * bloom);
-        const curlScale = L.curl * (0.4 + 0.7 * bloom);
-        const layerAO = 0.72 + 0.28 * L.norm;
-
-        for (let pi = 0; pi < L.k; pi++) {
-          const baseAng = (pi * Math.PI * 2) / L.k + layerAngleOffset;
-          const petalSeed = pi * 2.31 + li * 1.73;
-
-          // Заповнюємо локальну сітку вершин у просторі камери
-          let idxPt = 0;
-          for (let iv = 0; iv < nv; iv++) {
-            const v = iv / (nv - 1);
-            const tRise = Math.pow(v, 0.56);
-            const topCap = v < 0.60 ? 1.0 : Math.sqrt(Math.max(0, 1.0 - Math.pow((v - 0.60) / 0.40, 2)));
-            const widthFrac = (0.24 + 0.88 * tRise) * (0.14 + 0.86 * topCap);
-            const vArc = v * Math.sin(tilt + v * bendScaled);
-            const zRise = v * Math.cos(tilt * 0.92 + v * 0.36 * bloom);
-            const curlBase = curlScale * Math.pow(Math.max(0, (v - 0.46) / 0.54), 2.0);
-            const sideFactor = Math.pow(v, 0.75);
-            const cupV = Math.sin(v * Math.PI * 0.9) * (0.08 + 0.04 * L.norm);
-            const swirlAng = v * 0.15 * (1.0 - L.norm);
-            const twistV = 0.032 * (1.0 - 0.32 * L.norm) * (0.35 + 0.65 * v);
-
-            for (let iu = 0; iu < nu; iu++) {
-              const u = (iu / (nu - 1)) * 2.0 - 1.0;
-              const u2 = u * u;
-              const wave = 0.022 * Math.sin(petalSeed + u * 3.1) * v;
-              const curlOut = curlBase * (1.0 - 0.25 * u2);
-              const rimLip = Math.exp(-u2 * 8.5) * Math.pow(v, 2.5) * 0.075 * curlScale;
-              const cup = (1.0 - u2) * cupV;
-
-              const r = L.r0 + len * vArc + curlOut + rimLip + cup * 0.38 + wave + u * twistV;
-              const z = L.z0 + len * zRise - curlOut * 0.62 - rimLip * 0.42 - 0.14 * len * u2 * sideFactor + wave * 0.35;
-              const theta = baseAng + u * L.span * widthFrac + swirlAng;
-
-              const x = r * Math.cos(theta);
-              const y = r * Math.sin(theta);
-
-              // Обертання навколо осі квітки + нахил до камери
-              const rx = x * cyaw - y * syaw;
-              const ry = x * syaw + y * cyaw;
-              vxArr[idxPt] = rx;
-              vyArr[idxPt] = ry * cp - z * sp;
-              vzArr[idxPt] = ry * sp + z * cp;
-              idxPt++;
+          if (type === "top") {
+            color = pick(grassPalette);
+          } else if (type === "bottom") {
+            color = Math.random() < 0.04 ? stoneDot : pick(dirtPalette);
+          } else {
+            // Бокова грань: нерівна зелена трава зверху і земля знизу
+            const grassDepth = 3 + ((x * 5 + (x % 3)) % 3);
+            if (y < grassDepth) {
+              color = pick(grassPalette);
+            } else if (y === grassDepth && Math.random() < 0.45) {
+              color = pick(grassPalette);
+            } else {
+              color = Math.random() < 0.04 ? stoneDot : pick(dirtPalette);
             }
           }
 
-          // Нормалі, освітлення та запис у z-буфер
-          for (let iv = 0; iv < nv; iv++) {
-            const v = iv / (nv - 1);
-            const v0 = iv > 0 ? iv - 1 : 0;
-            const v1 = iv < nv - 1 ? iv + 1 : nv - 1;
-            const ao = (0.20 + 0.80 * Math.pow(v, 0.72)) * layerAO;
-            const rimEdge = v > 0.72 ? Math.pow((v - 0.72) / 0.28, 1.4) : 0;
-
-            for (let iu = 0; iu < nu; iu++) {
-              const pIdx = iv * nu + iu;
-              const vx = vxArr[pIdx];
-              const vy = vyArr[pIdx];
-              const vz = vzArr[pIdx];
-              const depth = CAM_DIST - vz;
-
-              const persp = CAM_DIST / depth;
-              const sx = Math.round(halfC + vx * persp * scaleX);
-              const sy = Math.round(halfR - vy * persp * scaleY);
-              if (sx < 0 || sx >= COLS || sy < 0 || sy >= ROWS) continue;
-
-              const gIdx = sy * COLS + sx;
-              if (depth >= zbuf[gIdx]) continue;
-
-              const u0 = iu > 0 ? iu - 1 : 0;
-              const u1 = iu < nu - 1 ? iu + 1 : nu - 1;
-
-              const idU0 = iv * nu + u0;
-              const idU1 = iv * nu + u1;
-              const idV0 = v0 * nu + iu;
-              const idV1 = v1 * nu + iu;
-
-              const ux = vxArr[idU1] - vxArr[idU0];
-              const uy = vyArr[idU1] - vyArr[idU0];
-              const uz = vzArr[idU1] - vzArr[idU0];
-              const wx = vxArr[idV1] - vxArr[idV0];
-              const wy = vyArr[idV1] - vyArr[idV0];
-              const wz = vzArr[idV1] - vzArr[idV0];
-
-              let nx = uy * wz - uz * wy;
-              let ny = uz * wx - ux * wz;
-              let nz = ux * wy - uy * wx;
-              const nLen = Math.hypot(nx, ny, nz);
-              if (nLen < 1e-6) continue;
-              const invN = 1 / nLen;
-              nx *= invN;
-              ny *= invN;
-              nz *= invN;
-
-              // Двосторонній нормал до камери
-              if (nz < 0) {
-                nx = -nx;
-                ny = -ny;
-                nz = -nz;
-              }
-
-              const diff1 = Math.max(0, nx * L1x + ny * L1y + nz * L1z);
-              const diff2 = Math.max(0, nx * L2x + ny * L2y + nz * L2z);
-              const fresnel = Math.pow(1.0 - Math.min(1, nz), 2.2);
-
-              let bright = ao * (0.20 + 0.72 * diff1 + 0.24 * diff2) + fresnel * 0.22 * v + rimEdge * (0.14 + 0.34 * diff1);
-              if (bright < 0) bright = 0;
-              else if (bright > 1) bright = 1;
-
-              shadeRose(bright);
-              zbuf[gIdx] = depth;
-              rBuf[gIdx] = rgbOut[0];
-              gBuf[gIdx] = rgbOut[1];
-              bBuf[gIdx] = rgbOut[2];
-              lumBuf[gIdx] = bright;
-              charBuf[gIdx] = Math.min(CHARS.length - 1, Math.floor(bright * CHARS.length));
-
-              const dOff = gIdx * 4;
-              glowData[dOff] = rgbOut[0];
-              glowData[dOff + 1] = rgbOut[1];
-              glowData[dOff + 2] = rgbOut[2];
-              glowData[dOff + 3] = 255;
-            }
-          }
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
         }
       }
 
-      // Рендер золотистих тичинок у самому центрі квітки
-      for (let i = 0; i < STAMENS.length; i++) {
-        const s = STAMENS[i];
-        const rx = s.x * cyaw - s.y * syaw;
-        const ry = s.x * syaw + s.y * cyaw;
-        const vy = ry * cp - s.z * sp;
-        const vz = ry * sp + s.z * cp;
-        const depth = CAM_DIST - vz;
-        const persp = CAM_DIST / depth;
-        const sx = Math.round(halfC + rx * persp * scaleX);
-        const sy = Math.round(halfR - vy * persp * scaleY);
-        if (sx < 0 || sx >= COLS || sy < 0 || sy >= ROWS) continue;
-
-        const gIdx = sy * COLS + sx;
-        if (depth < zbuf[gIdx] + 0.08) {
-          const r = 255;
-          const g = Math.floor(175 + 65 * s.bright);
-          const b = Math.floor(45 + 50 * s.bright);
-          zbuf[gIdx] = depth;
-          rBuf[gIdx] = r;
-          gBuf[gIdx] = g;
-          bBuf[gIdx] = b;
-          lumBuf[gIdx] = 0.9;
-          charBuf[gIdx] = 8 + (i % 3); // щільні теплі символи
-
-          const dOff = gIdx * 4;
-          glowData[dOff] = r;
-          glowData[dOff + 1] = g;
-          glowData[dOff + 2] = b;
-          glowData[dOff + 3] = 255;
-        }
-      }
-
-      drawBackground(t);
-
-      // Розмите нижнє світіння через GPU filter: blur
-      glowCtx.putImageData(glowImg, 0, 0);
-
-      // Основний шар: м'яка оксамитова основа + чітка ASCII-сітка поверх
-      mainCtx.clearRect(0, 0, vw, vh);
-      mainCtx.imageSmoothingEnabled = true;
-      mainCtx.globalAlpha = 0.36;
-      mainCtx.drawImage(glowCanvas, boxX, boxY, boxW, boxH);
-
-      mainCtx.globalAlpha = 1.0;
-      mainCtx.font = fontStr;
-      mainCtx.textAlign = "center";
-      mainCtx.textBaseline = "middle";
-
-      for (let sy = 0; sy < ROWS; sy++) {
-        const py = boxY + (sy + 0.5) * cellH;
-        const rowOff = sy * COLS;
-        for (let sx = 0; sx < COLS; sx++) {
-          const idx = rowOff + sx;
-          const ci = charBuf[idx];
-          if (ci < 0) continue;
-
-          const px = boxX + (sx + 0.5) * cellW;
-          const rr = Math.min(255, Math.floor(rBuf[idx] * 1.12));
-          const gg = Math.min(255, Math.floor(gBuf[idx] * 1.12));
-          const bb = Math.min(255, Math.floor(bBuf[idx] * 1.12));
-          mainCtx.fillStyle = `rgb(${rr},${gg},${bb})`;
-          mainCtx.fillText(CHARS[ci], px, py);
-        }
-      }
-
-      requestAnimationFrame(render);
+      return `url(${canvas.toDataURL()})`;
     }
 
-    requestAnimationFrame(render);
+    const topTex = makeTexture("top");
+    const bottomTex = makeTexture("bottom");
+    const sideTex = makeTexture("side");
+
+    document.querySelectorAll(".face").forEach((face) => {
+      const type = face.dataset.type;
+      face.style.backgroundImage =
+        type === "top" ? topTex : type === "bottom" ? bottomTex : sideTex;
+    });
   </script>
 </body>
 </html>
