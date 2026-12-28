@@ -316,9 +316,6 @@
     .fps-badge.fps-mid { color: #ffd166; }
     .fps-badge.fps-low { color: #ff6b6b; }
   </style>
-  <script>window.onerror = (m, u, l) => alert(m + " (рядок " + l + ")");</script>
-  <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-  <script>eruda.init();</script>
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -382,13 +379,20 @@
         id: "minecraft",
         title: "Minecraft",
         items: [
-          { id: "mace",    name: "Булава",           sub: "Heavy Core і удар вітру",  accent: "#7ad8ff", bg: "#060b14", hint: "Тап — Smash-удар" },
-          { id: "block",   name: "Блок трави",       sub: "Чіткий 3D-куб",            accent: "#84f070", bg: "#07090e", hint: "Крути пальцем 360°" },
-          { id: "sword",   name: "Алмазний меч",     sub: "3D-воксель + чари",        accent: "#38e8f5", bg: "#061017", hint: "Тап — змах мечем" },
-          { id: "pickaxe", name: "Алмазна кірка",    sub: "3D-воксель + іскри",       accent: "#4ce3ee", bg: "#081016", hint: "Тап — удар по породі" },
-          { id: "tnt",     name: "TNT",              sub: "Детонація при тапі",       accent: "#ff5c42", bg: "#140806", hint: "Тап — підпалити TNT!" },
-          { id: "creeper", name: "Кріпер",           sub: "Голова та шипіння",        accent: "#6ee05c", bg: "#071107", hint: "Тап — шипіння й вибух!" },
-          { id: "totem",   name: "Тотем безсмертя",  sub: "Золоте сяйво 3D",          accent: "#facc15", bg: "#141005", hint: "Тап — активація тотема" }
+          { id: "mace",            name: "Булава",           sub: "Heavy Core і удар вітру",  accent: "#7ad8ff", bg: "#060b14", hint: "Тап — Smash-удар" },
+          { id: "block",           name: "Блок трави",       sub: "Чіткий 3D-куб",            accent: "#84f070", bg: "#07090e", hint: "Крути пальцем 360°" },
+          { id: "diamond_ore",     name: "Алмазна руда",     sub: "Камінь + сяючі алмази",    accent: "#38e8f5", bg: "#070d12", hint: "Крути пальцем 360°" },
+          { id: "redstone_block",  name: "Редстоун-блок",    sub: "Пульсуюче червоне сяйво",  accent: "#ff3b30", bg: "#160606", hint: "Тап — імпульс сигналу" },
+          { id: "sword",           name: "Алмазний меч",     sub: "3D-воксель + чари",        accent: "#38e8f5", bg: "#061017", hint: "Тап — змах мечем" },
+          { id: "netherite_sword", name: "Незеритовий меч",  sub: "Темна сталь + чари",       accent: "#b794f4", bg: "#100914", hint: "Тап — потужний змах" },
+          { id: "pickaxe",         name: "Алмазна кірка",    sub: "3D-воксель + іскри",       accent: "#4ce3ee", bg: "#081016", hint: "Тап — удар по породі" },
+          { id: "diamond",         name: "Алмаз",            sub: "Сяючий кристал 3D",        accent: "#4ef0ff", bg: "#051218", hint: "Тап — спалах граней" },
+          { id: "emerald",         name: "Смарагд",          sub: "Яскравий самоцвіт 3D",     accent: "#34d399", bg: "#05140d", hint: "Тап — іскри смарагда" },
+          { id: "golden_apple",    name: "Золоте яблуко",    sub: "Чари регенерації",         accent: "#facc15", bg: "#140f05", hint: "Тап — золотий спалах" },
+          { id: "ender_eye",       name: "Око Ендера",       sub: "Таємнича перлина Краю",    accent: "#2dd4bf", bg: "#061314", hint: "Тап — імпульс телепорту" },
+          { id: "tnt",             name: "TNT",              sub: "Детонація при тапі",       accent: "#ff5c42", bg: "#140806", hint: "Тап — підпалити TNT!" },
+          { id: "creeper",         name: "Кріпер",           sub: "Голова та шипіння",        accent: "#6ee05c", bg: "#071107", hint: "Тап — шипіння й вибух!" },
+          { id: "totem",           name: "Тотем безсмертя",  sub: "Золоте сяйво 3D",          accent: "#facc15", bg: "#141005", hint: "Тап — активація тотема" }
         ]
       },
       {
@@ -420,9 +424,9 @@
     }
 
     let activeScene = "antigravity";
-    const expandedCats = new Set(["brands"]);
-    let fpsUncapped = false; // За замовчуванням плавний VSync для Telegram WebView
-    let highQuality = true;  // Висока (56) / Швидка (44)
+    const expandedCats = new Set(["brands", "minecraft"]);
+    let fpsUncapped = false;
+    let highQuality = true;
 
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -439,10 +443,9 @@
     const fpsBadge = document.getElementById("fpsBadge");
 
     const FONT_STACK = 'ui-monospace, "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
-    const CHARS_GLOW  = "·:-=+*#%@"; // 9 символів
-    const CHARS_SOLID = ":-=+*#%@";  // 8 символів
+    const CHARS_GLOW  = "·:-=+*#%@";
+    const CHARS_SOLID = ":-=+*#%@";
 
-    // Маленька функція для пакування RGBA -> 32-бітне ABGR (Little Endian)
     const IS_LE = new Uint8Array(new Uint32Array([0x11223344]).buffer)[0] === 0x44;
     function packRGB(r, g, b) {
       r = r < 0 ? 0 : r > 255 ? 255 : (r | 0);
@@ -483,7 +486,6 @@
       } catch (_) {}
     }
 
-    // === Інтерактивне обертання пальцем/мишею + тап ===
     let userYaw = 0, userPitch = 0, velYaw = 0, velPitch = 0;
     let dragging = false, dragMoved = false;
     let dragStartX = 0, dragStartY = 0, lastPX = 0, lastPY = 0;
@@ -536,9 +538,17 @@
           maceCycle = 3.78;
           break;
         case "sword":
+        case "netherite_sword":
         case "pickaxe":
+        case "diamond":
+        case "emerald":
+        case "golden_apple":
+        case "ender_eye":
         case "totem":
           voxelActionAge = 0;
+          break;
+        case "redstone_block":
+          redstonePulseAge = 0;
           break;
         case "tnt":
           if (tntFuseAge < 0 || tntFuseAge > 2.3) tntFuseAge = 0;
@@ -570,7 +580,6 @@
       userPitch *= Math.exp(-dt * 0.55);
     }
 
-    // === Меню з категоріями ===
     function setMenuOpen(open) {
       menuPanel.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", String(open));
@@ -635,6 +644,7 @@
       userYaw = 0; userPitch = 0; velYaw = 0; velPitch = 0;
       badgePulseAge = 99;
       voxelActionAge = 99;
+      redstonePulseAge = 99;
       tntFuseAge = -1;
       creeperFuseAge = -1;
       if (id === "mace") maceCycle = 0;
@@ -678,7 +688,6 @@
 
     // =========================================================================
     // Швидкий 24-бітний True-Color рушій символів
-    // (1-рядковий білий атлас + Uint32Array ImageData + source-in композит!)
     // =========================================================================
     const symCanvas = document.createElement("canvas");
     const symCtx = symCanvas.getContext("2d");
@@ -772,14 +781,20 @@
       bgCaches.discord  = makeBgCanvas("#1c2048", "#0e1026", "#050611", "rgba(88,101,242,0.24)", 0.42);
       bgCaches.youtube  = makeBgCanvas("#320e16", "#18060a", "#090204", "rgba(255,0,51,0.22)", 0.40);
 
-      bgCaches.mace     = makeBgCanvas("#122236", "#08101c", "#04070e", "rgba(72,198,255,0.18)", 0.36, 0.46);
-      // Блок трави: чисто темний фон БЕЗ зеленого світіння посередині
-      bgCaches.block    = makeBgCanvas("#161b26", "#0b0e15", "#04060a", null);
-      bgCaches.sword    = makeBgCanvas("#0d2530", "#07131a", "#03090d", "rgba(56,232,245,0.16)", 0.38);
-      bgCaches.pickaxe  = makeBgCanvas("#11212c", "#09121a", "#04080d", "rgba(72,224,238,0.14)", 0.38);
-      bgCaches.tnt      = makeBgCanvas("#2e120d", "#170906", "#0a0403", "rgba(255,92,66,0.16)", 0.36);
-      bgCaches.creeper  = makeBgCanvas("#122710", "#091408", "#040904", "rgba(92,208,76,0.15)", 0.36);
-      bgCaches.totem    = makeBgCanvas("#2b2109", "#151004", "#080602", "rgba(250,204,21,0.22)", 0.40);
+      bgCaches.mace            = makeBgCanvas("#122236", "#08101c", "#04070e", "rgba(72,198,255,0.18)", 0.36, 0.46);
+      bgCaches.block           = makeBgCanvas("#161b26", "#0b0e15", "#04060a", null);
+      bgCaches.diamond_ore     = makeBgCanvas("#122028", "#0a1016", "#04070a", "rgba(56,232,245,0.14)", 0.36);
+      bgCaches.redstone_block  = makeBgCanvas("#340a0a", "#190505", "#090202", "rgba(255,48,38,0.22)", 0.38);
+      bgCaches.sword           = makeBgCanvas("#0d2530", "#07131a", "#03090d", "rgba(56,232,245,0.16)", 0.38);
+      bgCaches.netherite_sword = makeBgCanvas("#1f1229", "#0f0914", "#06030a", "rgba(183,148,244,0.18)", 0.38);
+      bgCaches.pickaxe         = makeBgCanvas("#11212c", "#09121a", "#04080d", "rgba(72,224,238,0.14)", 0.38);
+      bgCaches.diamond         = makeBgCanvas("#0a2936", "#05141c", "#02080d", "rgba(78,240,255,0.22)", 0.40);
+      bgCaches.emerald         = makeBgCanvas("#0b2b1d", "#05150f", "#020906", "rgba(52,211,153,0.20)", 0.40);
+      bgCaches.golden_apple    = makeBgCanvas("#2e2108", "#161004", "#080602", "rgba(250,204,21,0.22)", 0.40);
+      bgCaches.ender_eye       = makeBgCanvas("#0c292b", "#061416", "#020809", "rgba(45,212,191,0.20)", 0.40);
+      bgCaches.tnt             = makeBgCanvas("#2e120d", "#170906", "#0a0403", "rgba(255,92,66,0.16)", 0.36);
+      bgCaches.creeper         = makeBgCanvas("#122710", "#091408", "#040904", "rgba(92,208,76,0.15)", 0.36);
+      bgCaches.totem           = makeBgCanvas("#2b2109", "#151004", "#080602", "rgba(250,204,21,0.22)", 0.40);
 
       bgCaches.rose_bloom = makeBgCanvas("#421926", "#230c15", "#0c0408", "rgba(210,42,72,0.26)", 0.44);
       bgCaches.rose_stem  = makeBgCanvas("#1d0710", "#0d0308", "#040104", "rgba(255,38,76,0.24)", 0.38, 0.44);
@@ -790,7 +805,6 @@
       bgCaches.kiwi = makeBgCanvas("#172914", "#0c170b", "#040804", "rgba(132,212,48,0.18)", 0.38);
     }
 
-    // Фонові частинки
     let dotsA = [], starBgDots = [], sakuraPetals = [];
     function initParticles() {
       dotsA = Array.from({ length: 34 }, () => ({
@@ -830,7 +844,7 @@
     }
 
     function resize() {
-      DPR = Math.min(window.devicePixelRatio || 1, 2); // DPR<=2 дає величезний приріст швидкості на телефонах
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
       H = window.innerHeight;
       minSide = Math.min(W, H);
@@ -877,7 +891,6 @@
     if (tg?.onEvent) tg.onEvent("viewportChanged", resize);
     resize();
 
-    // Чистить тільки минулий брудний прямокутник, а не весь буфер
     function clearDirtyZAndChar() {
       if (prevMinGX > prevMaxGX || prevMinGY > prevMaxGY) return;
       for (let gy = prevMinGY; gy <= prevMaxGY; gy++) {
@@ -909,7 +922,6 @@
       symCtx.globalCompositeOperation = "source-over";
       symCtx.clearRect(0, 0, symCanvas.width, symCanvas.height);
 
-      // 1) Малюємо білі символи тільки у видимій рамці
       for (let gy = minGY; gy <= maxGY; gy++) {
         const dy = gy * bTileH;
         const rowOff = gy * bCols;
@@ -920,7 +932,6 @@
         }
       }
 
-      // 2) Миттєво фарбуємо ВСІ символи у справжні 24-бітні кольори (1 операція!)
       colCtx.putImageData(colImgData, 0, 0, minGX, minGY, maxGX - minGX + 1, maxGY - minGY + 1);
       symCtx.globalCompositeOperation = "source-in";
       symCtx.imageSmoothingEnabled = false;
@@ -931,7 +942,6 @@
       const destX = cxW - symDrawW * 0.5;
       const destY = cyW - symDrawH * 0.5;
 
-      // Підкладка для кісточок ківі (щоб темні кісточки чітко читалися)
       if (backingColor) {
         ctx.fillStyle = backingColor;
         const cw = symDrawW / bCols, ch = symDrawH / bRows;
@@ -962,7 +972,7 @@
     }
 
     // =========================================================================
-    // 1. ТОЧНИЙ Antigravity (SDF 48x48 + RGB 32x32 напряму з 14510.jpg!)
+    // 1. Antigravity
     // =========================================================================
     const AG_SDF_N = 48;
     const AG_SDF_MIN = -0.45;
@@ -984,7 +994,6 @@
     const agRgbRaw = decodeBase64Bytes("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SHvkGzlyDitfCidcByNXAiBQAB5KACBHACJKACRMASdQAShRAChOACxODFN/Ho7nII35Ior/I4T/FVKlASVPAyVVACVSABtIABhIARhHBCJSBCNWG1WqMYX/Noj/Por/RYb+IkWNBiNWAB9NAB9IACBHACFJASJLAiVMACJKACJKACVMAylQBi9YF2qzHo32H4r/H4f/HWnPBCddABxLAB5JACFPABtIABdHBRtIBBtKBhxKCCZaJm7VMof/Non/PYr/L2O8AiZPACFIACFKAiNNBCVOBiVNCSdNCSlPBCdOACVMACZLBzhmHYDeH4r/IIf/H3/4EECBAR1KABxJABxKABxIABxIAhhHBRpIBBtJAR1JAyVNFkeILIL/Mof/N4j/NnzsDjRnBSdRBShRBiVNBSFLAh5KACBFAyNJBylQCS1UBy1VElebH4n4IIj/IIb/GV22BypSBiRNAh1JABtHAB1IARxHAxpIARtIACBJBiVNBylTCSxdIWLCLYb/MYf/NIf/I1mnCy1eBiNPAx5KAh5MAR5OAChUACFGACFHASVOCzlqHXvcHon/IIf/IHboCTBlAyJHBSRKBiRLBB9JARtHABtHABxIAyJKBiRNBCJPAiBPAR5ODTh0J3rvK4f/MYf/LnXlDjBnBCFQCCJRAyBQAB9TCi5gAy1cACROACRPFFunH4j/Hoj/IYL/EEyYACJMAiBEBSFFBCJIBiRIBiNJAx5IBSFLBSFNAx5NABtMABxLACNLACdNF1SkKYL/Kof/LYb/HlesDitbAyJRAiBTAh9PCiVQCy1fBjNmEEuNHoDwHoj/IYX/GGC9BjBjACRTACFLAiBEBSFEBSFFBSJGBSNIAx5LABtLABpKAB9IACRGACVKAixaCTRlHmPBJ4X/KYb/KX34FEOHBCRWBB9PBCJODCdLCyhQEkKAHnvlH4j/IYX/G2nMBTJoACdQAidVACRTACNQASFHAyBDBSFFBSFGABtKAB1JACNGACVEACZNBCtZAypQAidKCjBkH2nOJoX/J4b/JXTmDzd2BSVSASNLAB5OCyxdHXLYIYf/IYP/GmG/CTdzBzFpAClZACZKASZPASRSACRSACJLAiBEAyBEACFGACVEACVHACdQBCpVASdKACVGBCJPBCFMDDRmHWbMJoL/J4X/I23YBypbAB5FACJUCjVwHnPcHnTiEk2fAiddASJSBTBmBzFpACpZACZIACZLASROACRSACNPACJHACVDACVIASdRAyhQACZFACRIBCFPBCFMBSNJBCVVAiddFE6jJHXlIGvRCTFvACBMCzRjCjFgCTRsBy9oACJVAB5LAB5NAiJQBTBmBzFpAClZACZHACZHACRLASJQACRQACRLAidPAidLACVDAiNKBiFQBCFMBCNIAiJMAB1MABlHABtKBzBiBiZdASVRAB1HDDJiAiZSAypdBCdZASRXAB5MAB5LAh5LAiJQBTBkBzFpAClZACZHACZEACVJASROAyZNASZIACVDBCNMBiFQBCFMBCNGAiFHABxLABpHABZGAB1GAB5IABdLCCpcACFMBitZACFLAypdBCZYAiRUACFUAB5HAB5LAx1KAiNRBjBoBzFpAChXACZGACZEACVHACVFACRDBCJOBiFRBCFNBCNIAiFEABxIABtIABdGABdGAB9FABxGABNICChbBypa");
 
     function sampleAgSDF(x, y) {
-      // Нормалізований простір [-1..1] -> [0..N-1]
       const fx = (x * 0.5 + 0.5) * (AG_SDF_N - 1);
       const fy = (y * 0.5 + 0.5) * (AG_SDF_N - 1);
       if (fx < 0 || fx >= AG_SDF_N - 1 || fy < 0 || fy >= AG_SDF_N - 1) {
@@ -1056,15 +1065,15 @@
       const ax = Math.abs(px);
       const yn = Math.max(0, Math.min(1, (py + 0.48) / 0.94));
       const halfW = 0.50 + 0.17 * Math.pow(yn, 0.85);
-      const topY = -0.42 + 0.095 * Math.exp(-(ax / 0.19) ** 2) + 0.095 * Math.pow(Math.max(0, (ax - 0.36) / 0.27), 1.8);
-      const botY = 0.39 - 0.115 * Math.exp(-(ax / 0.22) ** 2) - 0.08 * Math.pow(Math.max(0, (ax - 0.40) / 0.24), 1.6);
+      // Виправлено синтаксичну помилку: дужки навколо піднесення до степеня перед унарним мінусом
+      const topY = -0.42 + 0.095 * Math.exp(-((ax / 0.19) ** 2)) + 0.095 * Math.pow(Math.max(0, (ax - 0.36) / 0.27), 1.8);
+      const botY = 0.39 - 0.115 * Math.exp(-((ax / 0.22) ** 2)) - 0.08 * Math.pow(Math.max(0, (ax - 0.40) / 0.24), 1.6);
       const inBody = ax < halfW && py > topY && py < botY;
       const earCut = ax > 0.14 && ax < 0.23 && py < -0.40;
       const eyeD = ((ax - 0.22) / 0.118) ** 2 + ((py - 0.02) / (0.142 * eyeScaleY)) ** 2;
       return { body: inBody && !earCut, eye: eyeD < 1.0 };
     }
 
-    // Універсальний 3D-рендерер для всіх 5 брендових значків
     let badgeTime = 0, badgeYaw = 0.2, badgePulseAge = 99;
     let chromeSpinBoost = 0, chromeAngle = 0;
     let discordBlinkTimer = -1, discordNextBlink = 3.2;
@@ -1116,7 +1125,6 @@
         drawFloatingDots(dt, badgeTime, ["255,40,70", "255,112,130", "255,220,224"]);
       }
 
-      // Коротке кільце-імпульс при тапі
       if (pulse > 0) {
         const sp = 1 - pulse;
         const r = minSide * (0.14 + easeOutCubic(sp) * 0.34);
@@ -1145,7 +1153,7 @@
         if (kind === "antigravity") return sampleAgSDF(x, y);
         if (kind === "telegram" || kind === "chrome") return Math.hypot(x, y) - 0.94;
         if (kind === "discord") return sdRoundBox(x, y, 0.92, 0.88, 0.28);
-        return sdRoundBox(x, y, 0.98, 0.69, 0.25); // youtube
+        return sdRoundBox(x, y, 0.98, 0.69, 0.25);
       }
 
       function map3D(x, y, z) {
@@ -1159,7 +1167,6 @@
         return Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - bevel;
       }
 
-      // Проекція AABB на сітку
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (let sx = -1; sx <= 1; sx += 2) {
         for (let sy = -1; sy <= 1; sy += 2) {
@@ -1241,7 +1248,6 @@
           const rim = Math.max(0, 1 + wnz);
           let b = Math.min(1, 0.34 + sun * 0.54 + fill * 0.16 + spec * 0.58 + rim * rim * 0.22 + pulse * 0.35);
 
-          // Зеркальний X на зворотній грані щоб іконка завжди читалась правильно
           const fx = hz > 0 ? -hx : hx;
           const isFace = Math.abs(hz) > halfD - 0.02;
           let r = 255, g = 255, bl = 255;
@@ -1273,9 +1279,9 @@
               const offs = Math.acos(Math.max(-1, Math.min(1, 0.46 / Math.max(0.46, rr))));
               let sector = (ang - offs + Math.PI * 0.5) % (Math.PI * 2);
               if (sector < 0) sector += Math.PI * 2;
-              if (sector < Math.PI * 2 / 3) { r = 252; g = 192; bl = 12; }       // Yellow
-              else if (sector < Math.PI * 4 / 3) { r = 52; g = 178; bl = 88; }   // Green
-              else { r = 238; g = 68; bl = 54; }                                  // Red
+              if (sector < Math.PI * 2 / 3) { r = 252; g = 192; bl = 12; }
+              else if (sector < Math.PI * 4 / 3) { r = 52; g = 178; bl = 88; }
+              else { r = 238; g = 68; bl = 54; }
             }
           } else if (kind === "discord") {
             const grad = Math.max(0, Math.min(1, (hy + 0.88) / 1.76));
@@ -1285,7 +1291,7 @@
               if (cp.body && !cp.eye) { r = 248; g = 250; bl = 255; b = Math.min(1, b + 0.18); }
               else if (cp.eye) { r = 74; g = 82; bl = 196; b = Math.max(0.28, b * 0.65); }
             }
-          } else { // youtube
+          } else {
             const grad = Math.max(0, Math.min(1, (hy + 0.7) / 1.4));
             r = 255 - grad * 42; g = 18 - grad * 14; bl = 46 - grad * 24;
             if (isFace && inTri(fx, hy, -0.21, -0.29, -0.21, 0.29, 0.32, 0)) {
@@ -1293,7 +1299,6 @@
             }
           }
 
-          // Світло + легкий глянцевий відблиск
           const shade = 0.56 + b * 0.52;
           const specAdd = spec * 88;
           const idx = rowOff + gx;
@@ -1309,7 +1314,8 @@
     }
 
     // =========================================================================
-    // 2. Minecraft: Воксельні предмети (Меч, Кірка, Тотем)
+    // 2. Minecraft: Воксельні предмети
+    // (Меч, Незеритовий меч, Кірка, Алмаз, Смарагд, Золоте яблуко, Око Ендера, Тотем)
     // =========================================================================
     const SWORD_TEX = [
       ".............DDD",
@@ -1329,6 +1335,24 @@
       "ggB.............",
       "gg.............."
     ];
+    const NETHERITE_SWORD_TEX = [
+      ".............nnn",
+      "............nppn",
+      "...........nPpNn",
+      "..........nPpNn.",
+      ".........nPpNn..",
+      "........nPpNn...",
+      "..nn...nPpNn....",
+      "..npn.nPpNn.....",
+      "...npnPpNn......",
+      "...nPppNn.......",
+      "....nPPn........",
+      "...o.PPpn.......",
+      "..o...npn.......",
+      ".ko....nn.......",
+      "kko.............",
+      "kk.............."
+    ];
     const PICKAXE_TEX = [
       ".....DDDDDD.....",
       "...DDccccccDD...",
@@ -1346,6 +1370,78 @@
       ".B..............",
       "bB..............",
       "bb.............."
+    ];
+    const DIAMOND_TEX = [
+      "................",
+      ".....DDDDDD.....",
+      "...DDwwccccDD...",
+      "..DwccccwwcccD..",
+      ".DwcwwwwccwcCCD.",
+      ".DcwwccwccwCCCD.",
+      ".DccccccccCCCCD.",
+      ".DccCCCcCCCCCCd.",
+      "..DCCCCCCCCCCd..",
+      "...DCCCCCccCd...",
+      "....DCCCcccD....",
+      ".....DCCcdD.....",
+      "......DCdD......",
+      ".......DD.......",
+      "................",
+      "................"
+    ];
+    const EMERALD_TEX = [
+      "................",
+      "......eeee......",
+      "....eeEEEEee....",
+      "...eEhHEEEeEe...",
+      "..eEhHEEEeEMMe..",
+      "..eEEEEeEeEMMe..",
+      "..eEEEEeEMMMMe..",
+      "..eEEEeEMMMMMe..",
+      "..eEEeEMMMMmMe..",
+      "..eEeEMMMmmmMe..",
+      "...eEMMMmmmMe...",
+      "....eeMMMmee....",
+      "......eeee......",
+      "................",
+      "................",
+      "................"
+    ];
+    const GOLDEN_APPLE_TEX = [
+      "........bb......",
+      ".......bb.LL....",
+      "......bb..LLl...",
+      "....ggggggggg...",
+      "...gGGGGGGGGgg..",
+      "..gGYYGGGGGGggg.",
+      ".gGYwYGGGGGGggyg",
+      ".gGYYGGGGGGGggyg",
+      ".gGGGGGGGGGGggyg",
+      ".gGGGGGGGGGGggyg",
+      ".gGGGGGGGGGggyyg",
+      "..gGGGGGGGggyg..",
+      "...gGGGGGggyg...",
+      "....ggggggyg....",
+      ".....yy..yy.....",
+      "................"
+    ];
+    const ENDER_EYE_TEX = [
+      "................",
+      ".....TTTTTT.....",
+      "...TTttttttTT...",
+      "..TttWWwwttTTT..",
+      ".TttWvvVVvttTTT.",
+      ".TttWvqVVqvtTTT.",
+      ".TtWvqQKKqvtTTT.",
+      ".TtWvqQKKqvtTTT.",
+      ".TttWvqVVqvtTTT.",
+      ".TttWvvVVvttTTT.",
+      "..TttwttttTTtT..",
+      "...TTttttttTT...",
+      ".....TTTTTT.....",
+      "................",
+      "................",
+      "................"
     ];
     const TOTEM_TEX = [
       "....DDDDDDDD....",
@@ -1369,18 +1465,47 @@
     const VOXEL_RGB = {
       // Діамант / меч / кірка
       D: [14, 58, 68],
+      d: [18, 92, 108],
       c: [52, 224, 232],
       C: [26, 172, 186],
-      w: [168, 252, 255],
+      w: [182, 254, 255],
       G: [28, 160, 172],
       B: [134, 92, 48],
       b: [94, 62, 30],
-      // Тотем
-      g: [222, 162, 28],
-      e: [36, 226, 98]
+      // Незерит
+      n: [30, 26, 32],
+      p: [92, 82, 96],
+      P: [128, 114, 132],
+      N: [58, 50, 62],
+      o: [76, 52, 38],
+      k: [48, 34, 26],
+      // Смарагд
+      e: [14, 92, 48],
+      E: [28, 206, 104],
+      h: [152, 255, 192],
+      H: [86, 240, 148],
+      M: [18, 152, 74],
+      m: [14, 116, 56],
+      // Золоте яблуко
+      g: [186, 128, 16],
+      y: [136, 92, 10],
+      Y: [255, 240, 120],
+      L: [84, 196, 56],
+      l: [54, 142, 36],
+      // Око Ендера
+      T: [12, 58, 58],
+      t: [28, 148, 140],
+      W: [186, 252, 242],
+      v: [72, 228, 162],
+      V: [32, 176, 122],
+      q: [168, 244, 142],
+      Q: [28, 120, 92],
+      K: [16, 20, 28],
+      // Тотем / листя
+      e2: [36, 226, 98]
     };
 
-    function buildVoxelGrid(rows) {
+    function buildVoxelGrid(rows, paletteKey) {
       const N = 16;
       const solid = new Uint8Array(N * N);
       const colors = new Array(N * N);
@@ -1389,10 +1514,12 @@
           const ch = rows[y][x];
           if (ch !== "." && ch !== " ") {
             solid[y * N + x] = 1;
-            // Для тотему 'G' світле золото, для меча — бірюза!
-            if (rows === TOTEM_TEX && ch === "G") colors[y * N + x] = [255, 224, 96];
-            else if (rows === TOTEM_TEX && ch === "D") colors[y * N + x] = [116, 76, 12];
-            else if (rows === SWORD_TEX && ch === "g") colors[y * N + x] = [18, 92, 98];
+            if (paletteKey === "totem" && ch === "G") colors[y * N + x] = [255, 224, 96];
+            else if (paletteKey === "totem" && ch === "g") colors[y * N + x] = [222, 162, 28];
+            else if (paletteKey === "totem" && ch === "e") colors[y * N + x] = [36, 226, 98];
+            else if (paletteKey === "totem" && ch === "D") colors[y * N + x] = [116, 76, 12];
+            else if (paletteKey === "golden_apple" && ch === "G") colors[y * N + x] = [255, 214, 52];
+            else if (paletteKey === "sword" && ch === "g") colors[y * N + x] = [18, 92, 98];
             else colors[y * N + x] = VOXEL_RGB[ch] || [180, 220, 220];
           }
         }
@@ -1401,51 +1528,68 @@
     }
 
     const VOXEL_DATA = {
-      sword:   buildVoxelGrid(SWORD_TEX),
-      pickaxe: buildVoxelGrid(PICKAXE_TEX),
-      totem:   buildVoxelGrid(TOTEM_TEX)
+      sword:           buildVoxelGrid(SWORD_TEX, "sword"),
+      netherite_sword: buildVoxelGrid(NETHERITE_SWORD_TEX, "netherite_sword"),
+      pickaxe:         buildVoxelGrid(PICKAXE_TEX, "pickaxe"),
+      diamond:         buildVoxelGrid(DIAMOND_TEX, "diamond"),
+      emerald:         buildVoxelGrid(EMERALD_TEX, "emerald"),
+      golden_apple:    buildVoxelGrid(GOLDEN_APPLE_TEX, "golden_apple"),
+      ender_eye:       buildVoxelGrid(ENDER_EYE_TEX, "ender_eye"),
+      totem:           buildVoxelGrid(TOTEM_TEX, "totem")
     };
 
     let voxTime = 0, voxYaw = 0.35, voxelActionAge = 99;
 
     function renderVoxelSprite(dt, kind) {
       voxTime += dt;
-      voxYaw += dt * (kind === "totem" ? 0.85 : 0.72);
+      voxYaw += dt * (kind === "totem" || kind === "diamond" || kind === "emerald" ? 0.88 : 0.72);
       voxelActionAge += dt;
 
+      const isWeapon = kind === "sword" || kind === "netherite_sword" || kind === "pickaxe";
       const act = voxelActionAge < 0.65 ? (1 - voxelActionAge / 0.65) : 0;
-      const actSwing = kind === "sword" || kind === "pickaxe" ? Math.sin((1 - act) * Math.PI) * act * 0.72 : 0;
+      const actSwing = isWeapon ? Math.sin((1 - act) * Math.PI) * act * 0.72 : 0;
       const bob = Math.sin(voxTime * 1.9);
 
       const cxW = W * 0.5;
       const cyW = H * 0.49 + bob * (minSide * 0.018);
       ctx.drawImage(bgCaches[kind], 0, 0, W, H);
 
-      if (kind === "totem") drawFloatingDots(dt, voxTime, ["250,204,21", "110,231,183", "254,240,138"]);
-      else drawFloatingDots(dt, voxTime, ["56,232,245", "168,252,255", "14,165,233"]);
+      if (kind === "totem" || kind === "golden_apple") {
+        drawFloatingDots(dt, voxTime, ["250,204,21", "110,231,183", "254,240,138"]);
+      } else if (kind === "emerald") {
+        drawFloatingDots(dt, voxTime, ["52,211,153", "110,231,183", "209,250,229"]);
+      } else if (kind === "netherite_sword") {
+        drawFloatingDots(dt, voxTime, ["183,148,244", "233,216,253", "128,90,213"]);
+      } else if (kind === "ender_eye") {
+        drawFloatingDots(dt, voxTime, ["45,212,191", "153,246,228", "168,85,247"]);
+      } else {
+        drawFloatingDots(dt, voxTime, ["56,232,245", "168,252,255", "14,165,233"]);
+      }
 
-      // Ефект тапу (спалах / золоте кільце / іскри)
       if (act > 0) {
         const sp = 1 - act;
         const r = minSide * (0.10 + easeOutCubic(sp) * 0.38);
         ctx.font = `700 ${Math.round(fontSize * 1.2)}px ${FONT_STACK}`;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const rgb = kind === "totem" ? "253,224,71" : "125,249,255";
+        const rgb = (kind === "totem" || kind === "golden_apple") ? "253,224,71" :
+                    kind === "emerald" ? "110,231,183" :
+                    kind === "netherite_sword" ? "196,181,253" :
+                    kind === "ender_eye" ? "94,234,212" : "125,249,255";
         ctx.fillStyle = `rgba(${rgb},${(act * 0.95).toFixed(2)})`;
-        const cnt = kind === "totem" ? 22 : 14;
+        const cnt = isWeapon ? 14 : 22;
         for (let i = 0; i < cnt; i++) {
           const ang = (i * Math.PI * 2) / cnt + sp * 1.4;
-          const ch = kind === "totem" ? (i % 2 === 0 ? "+" : "*") : (i % 3 === 0 ? "*" : "/");
-          ctx.fillText(ch, cxW + Math.cos(ang) * r, cyW + Math.sin(ang) * r * (kind === "totem" ? 1 : 0.65));
+          const ch = isWeapon ? (i % 3 === 0 ? "*" : "/") : (i % 2 === 0 ? "+" : "*");
+          ctx.fillText(ch, cxW + Math.cos(ang) * r, cyW + Math.sin(ang) * r * (isWeapon ? 0.65 : 1));
         }
       }
 
       const data = VOXEL_DATA[kind];
-      const N = data.N, halfZ = 0.095;
+      const N = data.N, halfZ = kind === "diamond" || kind === "emerald" || kind === "ender_eye" || kind === "golden_apple" ? 0.13 : 0.095;
       const dist = 3.65, gFocal = bCols * 1.22;
       const yaw = voxYaw + userYaw;
       const pitch = 0.14 + Math.sin(voxTime * 0.78) * 0.10 + userPitch + actSwing;
-      const roll = kind === "totem" ? Math.sin(voxTime * 1.4) * 0.08 : -0.10;
+      const roll = isWeapon ? -0.10 : Math.sin(voxTime * 1.4) * 0.08;
 
       const cY = Math.cos(yaw), sY = Math.sin(yaw);
       const cR = Math.cos(roll), sR = Math.sin(roll);
@@ -1454,7 +1598,6 @@
       const m10 = cP * sR * cY + sP * sY, m11 = cP * cR, m12 = cP * sR * sY - sP * cY;
       const m20 = sP * sR * cY - cP * sY, m21 = sP * cR, m22 = sP * sR * sY + cP * cY;
 
-      // Пошук обмежувального прямокутника на сітці
       const halfC = bCols * 0.5, halfR = bRows * 0.5;
       const voxSize = 2.0 / N;
       const boxLim = 1.02;
@@ -1512,7 +1655,6 @@
           }
           if (tFar <= 0) continue;
 
-          // Проходження воксельного шару за допомогою щільного маршу (3D товщина предмета!)
           const tStart = Math.max(0, tNear);
           const steps = 28;
           const dtStep = (tFar - tStart) / steps;
@@ -1545,13 +1687,18 @@
           let r = base[0], g = base[1], bl = base[2];
           let b = Math.min(1, 0.42 + sun * 0.48 + fill * 0.16 + act * 0.35);
 
-          // М'який фіолетово-бірюзовий перелив зачарування на мечі та кірці
-          if (kind === "sword") {
+          if (kind === "sword" || kind === "netherite_sword") {
             const glint = Math.pow(0.5 + 0.5 * Math.sin((vx + vy) * 0.55 - enchantPhase), 6);
-            if (glint > 0.25 && r < 140) { r += glint * 90; g += glint * 35; bl += glint * 120; b = Math.min(1, b + glint * 0.22); }
-          } else if (kind === "totem") {
-            const shimmer = Math.pow(0.5 + 0.5 * Math.sin(vy * 0.65 - enchantPhase * 1.1), 5);
-            b = Math.min(1, b + shimmer * 0.20);
+            if (glint > 0.25) {
+              r += glint * (kind === "netherite_sword" ? 115 : 90);
+              g += glint * (kind === "netherite_sword" ? 45 : 35);
+              bl += glint * 135;
+              b = Math.min(1, b + glint * 0.22);
+            }
+          } else if (kind === "totem" || kind === "golden_apple" || kind === "diamond" || kind === "emerald" || kind === "ender_eye") {
+            const shimmer = Math.pow(0.5 + 0.5 * Math.sin((vx * 0.3 + vy * 0.65) - enchantPhase * 1.1), 5);
+            b = Math.min(1, b + shimmer * 0.22);
+            if (kind === "golden_apple" && shimmer > 0.45) { r += 40; g += 20; bl += 65; }
           }
 
           const shade = 0.52 + b * 0.54;
@@ -1563,12 +1710,12 @@
         }
       }
 
-      flushSymLayer(whiteSolidAtlas, cxW, cyW, hitMinGX, hitMaxGX, hitMinGY, hitMaxGY,
-        kind === "totem" ? 0.24 + act * 0.25 : 0.15 + act * 0.20);
+      const bAlpha = (kind === "totem" || kind === "golden_apple" || kind === "diamond" || kind === "emerald" || kind === "ender_eye") ? 0.24 : 0.16;
+      flushSymLayer(whiteSolidAtlas, cxW, cyW, hitMinGX, hitMaxGX, hitMinGY, hitMaxGY, bAlpha + act * 0.22);
     }
 
     // =========================================================================
-    // 3. Minecraft: 3D Куби (Блок трави, TNT, Кріпер)
+    // 3. Minecraft: 3D Куби (Блок трави, Алмазна руда, Редстоун-блок, TNT, Кріпер)
     // =========================================================================
     const MC_TOP = [
       "GlGggLGgGlGggLGg","gLGlGGgLlGgLGGgL","GGgLlGgGGlGGgLlG","lGgGGglGGgLlGgGG",
@@ -1587,6 +1734,18 @@
       "dDDdDbDDbDdDDdDb","DbDDdDDdDDbDDdDD","DDdDbDDSdDDdDbDd","bDdDDbDdDbDDdDDb",
       "DDbDdDDdDDsDDbDd","dDDdDbDDdDDbDDdD","DbDDsDDbDdDDdDbD","DDdDDbDDdDbDDdDD",
       "bDDdDDdDbDDdDSbD","DDbDdDsDDdDbDDdD","dDDdDbDDbDDdDbDD","DbDDbDDdDDbDDdDb"
+    ];
+    const DIAMOND_ORE_SIDE = [
+      "sSSssSSsSSssSSss","SsssSSsSssSSssSS","ssScCSssSSssSSsS","ssCCWCSssSsssSSs",
+      "SSsCCssSSssScCsS","sssSSssSssSCWCSs","SSssSSssSssCCssS","sSSsSSsSSssSSsSS",
+      "ssSscCsSSsSSssSS","SssCWCCssSSsSsss","ssSsCCsSsssSSsSS","SSssSSsSSscCWsSS",
+      "sSssSSsSSsCCCssS","SSsSSssSSssCssSS","ssSSsSSssSSssSSs","SsssSSsSSssSssSS"
+    ];
+    const REDSTONE_BLOCK_TEX = [
+      "rRrRrRrRrRrRrRrR","RXXxXRRxXRXXxXRR","rXzzXXzXXzzXXzXR","rXzXrrXXrXrrXzXr",
+      "RXrRrXXrXrXXrXrR","rRrXzzXXXXzzXrRr","rXXzXXxXRRxXzzXR","RXXzXrRrRrXXzXXR",
+      "rXrrXrXXxXrrXXrR","rXrXXzzXXzzXXrXr","RXrrXzXrrXzXrrXR","rRrXXzXXrXrrXrRr",
+      "rXzzXrrXrXXzzXRR","RXzXXxXRRxXXzXXR","rXXrRrXXrRrXXrXr","rRrRrRrRrRrRrRrR"
     ];
     const TNT_SIDE = [
       "rRrRrRrRrRrRrRrR","rRrRrRrRrRrRrRrR","rRrRrRrRrRrRrRrR","rRrRrRrRrRrRrRrR",
@@ -1612,20 +1771,24 @@
     const CUBE_RGB = {
       g: [76, 178, 52], G: [92, 200, 62], l: [122, 222, 78], L: [148, 240, 96],
       o: [96, 62, 34],  d: [126, 82, 48], D: [152, 100, 60], b: [184, 128, 82],
-      s: [142, 148, 158], S: [182, 190, 204],
+      s: [126, 132, 142], S: [158, 164, 176],
+      c: [48, 220, 232], C: [88, 244, 255],
       r: [216, 46, 36], R: [184, 34, 28],
+      X: [248, 56, 42], x: [148, 18, 14], z: [255, 118, 92],
       W: [242, 244, 248], w: [204, 208, 218], K: [28, 28, 34],
       m: [58, 142, 42]
     };
 
     let cYaw = 0.65, cTime = 0;
-    let tntFuseAge = -1, creeperFuseAge = -1;
+    let tntFuseAge = -1, creeperFuseAge = -1, redstonePulseAge = 99;
 
     function renderCube(dt, kind) {
       cTime += dt;
       cYaw += dt * (kind === "creeper" ? 0.56 : 0.68);
+      if (kind === "redstone_block") redstonePulseAge += dt;
 
       let flashWhite = 0, shakeX = 0, shakeY = 0, scaleMul = 1.0, boomAge = -1;
+      const redPulse = (kind === "redstone_block" && redstonePulseAge < 0.7) ? (1 - redstonePulseAge / 0.7) : 0;
 
       if (kind === "tnt" && tntFuseAge >= 0) {
         tntFuseAge += dt;
@@ -1665,10 +1828,23 @@
 
       ctx.drawImage(bgCaches[kind], 0, 0, W, H);
       if (kind === "block") drawFloatingDots(dt, cTime, ["210,222,240"]);
+      else if (kind === "diamond_ore") drawFloatingDots(dt, cTime, ["56,232,245", "182,254,255"]);
+      else if (kind === "redstone_block") drawFloatingDots(dt, cTime, ["255,64,52", "255,138,101"]);
       else if (kind === "tnt") drawFloatingDots(dt, cTime, ["255,140,80", "255,214,102", "255,82,66"]);
       else drawFloatingDots(dt, cTime, ["110,224,92", "180,248,162"]);
 
-      // Тінь під блоком
+      if (redPulse > 0) {
+        const sp = 1 - redPulse;
+        const r = minSide * (0.14 + easeOutCubic(sp) * 0.34);
+        ctx.font = `700 ${Math.round(fontSize * 1.15)}px ${FONT_STACK}`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = `rgba(255,96,76,${(redPulse * 0.95).toFixed(2)})`;
+        for (let i = 0; i < 16; i++) {
+          const ang = (i * Math.PI * 2) / 16 + sp * 0.9;
+          ctx.fillText(i % 2 === 0 ? "+" : "*", cxW + Math.cos(ang) * r, cyW + Math.sin(ang) * r);
+        }
+      }
+
       if (scaleMul > 0.2) {
         const rxSh = minSide * (0.21 - bob * 0.022);
         ctx.save();
@@ -1680,7 +1856,6 @@
         ctx.restore();
       }
 
-      // Символьний вибух TNT або Кріпера!
       if (boomAge >= 0) {
         const sp = Math.min(1, boomAge / 0.85);
         const alpha = (1 - sp) * 0.98;
@@ -1765,13 +1940,22 @@
           let u, v, tex, lnx = 0, lny = 0, lnz = 0;
           if (hitAxis === 1) {
             lny = hitSign; u = hx; v = hitSign === -1 ? -hz : hz;
-            tex = kind === "block" ? (hitSign === -1 ? MC_TOP : MC_BOT) : kind === "tnt" ? TNT_TOP : CREEPER_SIDE;
+            tex = kind === "block" ? (hitSign === -1 ? MC_TOP : MC_BOT) :
+                  kind === "diamond_ore" ? DIAMOND_ORE_SIDE :
+                  kind === "redstone_block" ? REDSTONE_BLOCK_TEX :
+                  kind === "tnt" ? TNT_TOP : CREEPER_SIDE;
           } else if (hitAxis === 2) {
             lnz = hitSign; u = hitSign === -1 ? hx : -hx; v = hy;
-            tex = kind === "block" ? MC_SIDE : kind === "tnt" ? TNT_SIDE : (hitSign === -1 ? CREEPER_FACE : CREEPER_SIDE);
+            tex = kind === "block" ? MC_SIDE :
+                  kind === "diamond_ore" ? DIAMOND_ORE_SIDE :
+                  kind === "redstone_block" ? REDSTONE_BLOCK_TEX :
+                  kind === "tnt" ? TNT_SIDE : (hitSign === -1 ? CREEPER_FACE : CREEPER_SIDE);
           } else {
             lnx = hitSign; u = hitSign === 1 ? hz : -hz; v = hy;
-            tex = kind === "block" ? MC_SIDE : kind === "tnt" ? TNT_SIDE : CREEPER_SIDE;
+            tex = kind === "block" ? MC_SIDE :
+                  kind === "diamond_ore" ? DIAMOND_ORE_SIDE :
+                  kind === "redstone_block" ? REDSTONE_BLOCK_TEX :
+                  kind === "tnt" ? TNT_SIDE : CREEPER_SIDE;
           }
 
           const TN = tex.length;
@@ -1786,6 +1970,14 @@
           const isCorner = Math.abs(u) > 0.88 && Math.abs(v) > 0.88;
 
           let b = Math.max(0.24, Math.min(1, 0.44 + sun * 0.46 + fill * 0.14 + (isCorner ? 0.14 : isBorder ? 0.08 : 0)));
+          if (kind === "diamond_ore" && (tCell === "c" || tCell === "C" || tCell === "W")) {
+            b = Math.min(1, b + 0.25 + Math.sin(cTime * 4 + u * 6 + v * 6) * 0.12);
+          }
+          if (kind === "redstone_block") {
+            const pGlow = 0.5 + 0.5 * Math.sin(cTime * 3.2);
+            b = Math.min(1, b + (tCell === "z" || tCell === "X" ? 0.24 + pGlow * 0.2 + redPulse * 0.35 : redPulse * 0.2));
+          }
+
           const r = rgb[0] * (1 - flashWhite) + 255 * flashWhite;
           const g = rgb[1] * (1 - flashWhite) + 255 * flashWhite;
           const bl = rgb[2] * (1 - flashWhite) + 255 * flashWhite;
@@ -1803,9 +1995,8 @@
         }
       }
 
-      // Для блоку трави bloom строго 0 (чіткий без світіння!)
-      flushSymLayer(whiteSolidAtlas, cxW, cyW, hitMinGX, hitMaxGX, hitMinGY, hitMaxGY,
-        kind === "block" ? 0 : (flashWhite > 0.3 ? 0.28 : 0.08));
+      const bloom = kind === "block" ? 0 : (kind === "redstone_block" ? 0.20 + redPulse * 0.22 : (flashWhite > 0.3 ? 0.28 : 0.10));
+      flushSymLayer(whiteSolidAtlas, cxW, cyW, hitMinGX, hitMaxGX, hitMinGY, hitMaxGY, bloom);
     }
 
     // =========================================================================
@@ -2034,7 +2225,7 @@
     }
 
     // =========================================================================
-    // 5. ОПТИМІЗОВАНІ КВІТИ (Кешовані буфери вершин + нормалей -> 6-10x швидше!)
+    // 5. Квіти
     // =========================================================================
     const ROSE_LAYERS = [
       { k:5, rBase:0.085, len:0.34, width:0.90, tiltC:0.16, tiltO:0.44, curl:0.15, yOff:0.02, phase:0.00 },
@@ -2079,7 +2270,6 @@
       lotus:      buildStamens(58, 0.012, 0.145, -0.14, 0.7, false)
     };
 
-    // Компактна, але щільна сітка пелюсток (15 x 12) + повний кеш локальної геометрії!
     const P_UN = 15, P_VN = 12, P_CNT = P_UN * P_VN;
     const puU = new Float32Array(P_UN), puPow = new Float32Array(P_UN);
     const puCurl = new Float32Array(P_UN), puEdge = new Float32Array(P_UN);
@@ -2102,7 +2292,6 @@
       pvV[iv] = v; pvCup[iv] = 1 - v * v; pvNotch[iv] = Math.exp(-v * v * 15); pvVein[iv] = Math.sin(v * Math.PI * 5) * 0.035;
     }
 
-    // Кешований плоский масив вершин активної квітки (перебудовується ТІЛЬКИ коли змінюється bloom!)
     const MAX_BLOOM_VERTS = 42 * P_CNT;
     const cbPX = new Float32Array(MAX_BLOOM_VERTS), cbPY = new Float32Array(MAX_BLOOM_VERTS), cbPZ = new Float32Array(MAX_BLOOM_VERTS);
     const cbNX = new Float32Array(MAX_BLOOM_VERTS), cbNY = new Float32Array(MAX_BLOOM_VERTS), cbNZ = new Float32Array(MAX_BLOOM_VERTS);
@@ -2190,7 +2379,6 @@
       const rawProg = Math.min(1, Math.max(0, bloomElapsed / 4.2));
       const bloom = Math.max(0.05, Math.min(1, easeOutCubic(rawProg) + (rawProg >= 1 ? Math.sin((bloomElapsed - 4.2) * 1.25) * 0.055 : 0)));
 
-      // Магія оптимізації: перебудовуємо меш ТІЛЬКИ якщо квітка реально змінилась!
       if (cachedBloomKind !== variant || Math.abs(bloom - cachedBloomVal) > 0.015) {
         rebuildBloomMesh(variant, bloom);
       }
@@ -2283,7 +2471,6 @@
       flushSymLayer(whiteGlowAtlas, cxW, cyW, minGX, maxGX, minGY, maxGY, isRose ? 0.30 : 0.25);
     }
 
-    // Класична Роза на стеблі
     function stemCenter(t) {
       return [0.10 * Math.sin(t * Math.PI * 1.1), 0.34 + t * 0.90, 0.04 * Math.sin(t * Math.PI * 0.8)];
     }
@@ -2367,7 +2554,7 @@
     }
 
     // =========================================================================
-    // 6. Зірка (20 граней, орбіта іскор, імпульс при тапі)
+    // 6. Зірка
     // =========================================================================
     const STAR_STOPS = [[96,48,8],[188,108,16],[238,168,24],[253,214,62],[255,238,142],[255,252,224],[255,255,255]];
     const STAR_TRIS = (function () {
@@ -2487,7 +2674,7 @@
     }
 
     // =========================================================================
-    // 7. Ківі (соковитий 3D-зріз + 22 глянцеві кісточки на зеленій підкладці)
+    // 7. Ківі
     // =========================================================================
     const KW_FLESH = [[28,82,20],[66,146,30],[116,202,48],[168,236,82],[218,252,152]];
     const KW_CORE  = [[168,212,114],[216,240,168],[242,252,218],[254,255,242]];
@@ -2624,7 +2811,7 @@
     }
 
     // =========================================================================
-    // Головний цикл рендера (VSync / Без ліміту)
+    // Головний цикл рендера
     // =========================================================================
     let lastTs = 0, fpsLastTs = 0, fpsFrames = 0, timerId = null, rafId = null;
 
@@ -2669,12 +2856,19 @@
           renderMace(dt);
           break;
         case "block":
+        case "diamond_ore":
+        case "redstone_block":
         case "tnt":
         case "creeper":
           renderCube(dt, activeScene);
           break;
         case "sword":
+        case "netherite_sword":
         case "pickaxe":
+        case "diamond":
+        case "emerald":
+        case "golden_apple":
+        case "ender_eye":
         case "totem":
           renderVoxelSprite(dt, activeScene);
           break;
