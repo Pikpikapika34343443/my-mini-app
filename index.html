@@ -1500,9 +1500,7 @@
       V: [32, 176, 122],
       q: [168, 244, 142],
       Q: [28, 120, 92],
-      K: [16, 20, 28],
-      // Тотем / листя
-      e2: [36, 226, 98]
+      K: [16, 20, 28]
     };
 
     function buildVoxelGrid(rows, paletteKey) {
@@ -2270,46 +2268,66 @@
       lotus:      buildStamens(58, 0.012, 0.145, -0.14, 0.7, false)
     };
 
-    const P_UN = 15, P_VN = 12, P_CNT = P_UN * P_VN;
-    const puU = new Float32Array(P_UN), puPow = new Float32Array(P_UN);
-    const puCurl = new Float32Array(P_UN), puEdge = new Float32Array(P_UN);
-    const puAO_R = new Float32Array(P_UN), puAO_O = new Float32Array(P_UN);
-    const puW_R = new Float32Array(P_UN), puW_S = new Float32Array(P_UN), puW_L = new Float32Array(P_UN);
-    const pvV = new Float32Array(P_VN), pvCup = new Float32Array(P_VN), pvNotch = new Float32Array(P_VN), pvVein = new Float32Array(P_VN);
+    const P_LUT_CACHE = new Map();
+    function getPetalLUT(un, vn) {
+      const key = (un << 8) | vn;
+      let lut = P_LUT_CACHE.get(key);
+      if (lut) return lut;
+      const uArr = new Float32Array(un), uPow = new Float32Array(un);
+      const uCurl = new Float32Array(un), uEdge = new Float32Array(un);
+      const uAO_R = new Float32Array(un), uAO_O = new Float32Array(un);
+      const uW_R = new Float32Array(un), uW_S = new Float32Array(un), uW_L = new Float32Array(un);
+      const vArr = new Float32Array(vn), vCup = new Float32Array(vn), vNotch = new Float32Array(vn), vVein = new Float32Array(vn);
 
-    for (let iu = 0; iu < P_UN; iu++) {
-      const u = 0.03 + 0.96 * (iu / (P_UN - 1));
-      puU[iu] = u; puPow[iu] = Math.pow(u, 0.82);
-      const tC = Math.max(0, (u - 0.56) / 0.44); puCurl[iu] = tC * tC * (0.45 + 0.55 * tC);
-      const tE = Math.max(0, (u - 0.66) / 0.34); puEdge[iu] = tE * tE;
-      puAO_R[iu] = Math.pow(u, 1.15); puAO_O[iu] = Math.pow(u, 0.85);
-      puW_R[iu] = Math.pow(Math.max(0.01, Math.sin(Math.pow(u, 0.62) * Math.PI * 0.94)), 0.52);
-      puW_L[iu] = Math.pow(Math.max(0, Math.sin(Math.pow(u, 0.68) * Math.PI)), 0.72) * (1 - 0.22 * u);
-      puW_S[iu] = Math.pow(Math.max(0.02, Math.sin(Math.pow(u, 0.58) * Math.PI * 0.96)), 0.46);
-    }
-    for (let iv = 0; iv < P_VN; iv++) {
-      const v = -1 + (2 * iv) / (P_VN - 1);
-      pvV[iv] = v; pvCup[iv] = 1 - v * v; pvNotch[iv] = Math.exp(-v * v * 15); pvVein[iv] = Math.sin(v * Math.PI * 5) * 0.035;
+      for (let iu = 0; iu < un; iu++) {
+        const u = 0.03 + 0.96 * (iu / (un - 1));
+        uArr[iu] = u; uPow[iu] = Math.pow(u, 0.82);
+        const tC = Math.max(0, (u - 0.56) / 0.44); uCurl[iu] = tC * tC * (0.45 + 0.55 * tC);
+        const tE = Math.max(0, (u - 0.66) / 0.34); uEdge[iu] = tE * tE;
+        uAO_R[iu] = Math.pow(u, 1.15); uAO_O[iu] = Math.pow(u, 0.85);
+        uW_R[iu] = Math.pow(Math.max(0.01, Math.sin(Math.pow(u, 0.62) * Math.PI * 0.94)), 0.52);
+        uW_L[iu] = Math.pow(Math.max(0, Math.sin(Math.pow(u, 0.68) * Math.PI)), 0.72) * (1 - 0.22 * u);
+        uW_S[iu] = Math.pow(Math.max(0.02, Math.sin(Math.pow(u, 0.58) * Math.PI * 0.96)), 0.46);
+      }
+      for (let iv = 0; iv < vn; iv++) {
+        const v = -1 + (2 * iv) / (vn - 1);
+        vArr[iv] = v; vCup[iv] = 1 - v * v; vNotch[iv] = Math.exp(-v * v * 15); vVein[iv] = Math.sin(v * Math.PI * 5) * 0.035;
+      }
+      lut = { un, vn, cnt: un * vn, uArr, uPow, uCurl, uEdge, uAO_R, uAO_O, uW_R, uW_S, uW_L, vArr, vCup, vNotch, vVein };
+      P_LUT_CACHE.set(key, lut);
+      return lut;
     }
 
-    const MAX_BLOOM_VERTS = 42 * P_CNT;
+    const BLOOM_GRIDS = {
+      rose_bloom: [[11, 9], [11, 9], [13, 10], [13, 10], [15, 12], [15, 12]],
+      sakura:     [[14, 11], [15, 12]],
+      lotus:      [[11, 9], [13, 10], [14, 11], [15, 12]]
+    };
+
+    const MAX_BLOOM_VERTS = 42 * 15 * 12;
     const cbPX = new Float32Array(MAX_BLOOM_VERTS), cbPY = new Float32Array(MAX_BLOOM_VERTS), cbPZ = new Float32Array(MAX_BLOOM_VERTS);
     const cbNX = new Float32Array(MAX_BLOOM_VERTS), cbNY = new Float32Array(MAX_BLOOM_VERTS), cbNZ = new Float32Array(MAX_BLOOM_VERTS);
     const cbAO = new Float32Array(MAX_BLOOM_VERTS), cbEdge = new Float32Array(MAX_BLOOM_VERTS), cbVein = new Float32Array(MAX_BLOOM_VERTS), cbCup = new Float32Array(MAX_BLOOM_VERTS);
     let cachedBloomVerts = 0, cachedBloomVal = -1, cachedBloomKind = "";
 
-    const tmpPX = new Float32Array(P_CNT), tmpPY = new Float32Array(P_CNT), tmpPZ = new Float32Array(P_CNT);
+    const MAX_PROTO = 15 * 12;
+    const tmpPX = new Float32Array(MAX_PROTO), tmpPY = new Float32Array(MAX_PROTO), tmpPZ = new Float32Array(MAX_PROTO);
+    const tmpNX = new Float32Array(MAX_PROTO), tmpNY = new Float32Array(MAX_PROTO), tmpNZ = new Float32Array(MAX_PROTO);
+    const tmpAO = new Float32Array(MAX_PROTO), tmpEdge = new Float32Array(MAX_PROTO), tmpVein = new Float32Array(MAX_PROTO), tmpCup = new Float32Array(MAX_PROTO);
 
     function rebuildBloomMesh(variant, bloom) {
       const isRose = variant === "rose_bloom", isSakura = variant === "sakura";
       const layers = isRose ? ROSE_LAYERS : isSakura ? SAKURA_LAYERS : LOTUS_LAYERS;
-      const wTable = isRose ? puW_R : isSakura ? puW_S : puW_L;
-      const aoPowArr = isRose ? puAO_R : puAO_O;
+      const grids = BLOOM_GRIDS[variant];
       const nL = layers.length;
       let out = 0;
 
       for (let li = 0; li < nL; li++) {
         const L = layers[li];
+        const [un, vn] = grids[li];
+        const lut = getPetalLUT(un, vn);
+        const wTable = isRose ? lut.uW_R : isSakura ? lut.uW_S : lut.uW_L;
+        const aoPowArr = isRose ? lut.uAO_R : lut.uAO_O;
         const lNorm = nL > 1 ? li / (nL - 1) : 1;
         const delay = (1 - lNorm) * 0.28;
         const lB = Math.min(1, Math.max(0, (bloom - delay) / (1 - delay)));
@@ -2317,51 +2335,68 @@
         const sinT = Math.sin(tilt), cosT = Math.cos(tilt);
         const aoBase = isRose ? (0.14 + lNorm * 0.34) : isSakura ? (0.34 + lNorm * 0.24) : (0.20 + lNorm * 0.28);
 
-        for (let k = 0; k < L.k; k++) {
-          const baseAng = (k * Math.PI * 2) / L.k + L.phase + lNorm * 0.24;
-          for (let iu = 0; iu < P_UN; iu++) {
-            const u = puU[iu], uP = puPow[iu], cU = puCurl[iu], wP = wTable[iu];
-            const rCore = L.rBase + sinT * L.len * uP;
-            const yCore = L.yOff - cosT * L.len * uP;
-            const swirl = isRose ? u * 0.24 * (1 - lNorm * 0.42) : 0;
-            const rOff = iu * P_VN;
-            for (let iv = 0; iv < P_VN; iv++) {
-              const v = pvV[iv], cup = pvCup[iv];
-              const ang = baseAng + v * L.width * wP + swirl;
-              let r = rCore + L.curl * cU * (0.45 + 0.55 * cup);
-              let y = yCore + L.curl * cU * 0.48 * (1 - 0.35 * cup);
-              if (isRose) { r += 0.022 * (1 - cup) * u; y += 0.018 * v * v * u * u; }
-              else if (isSakura) { r = L.rBase + (r - L.rBase) * (1 - 0.20 * u * u * u * pvNotch[iv]); y -= 0.045 * cup * Math.sin(u * Math.PI); }
-              else { r += 0.03 * Math.sin(u * Math.PI) * cup; y -= 0.055 * (1 - cup) * u; }
-              tmpPX[rOff + iv] = Math.cos(ang) * r;
-              tmpPY[rOff + iv] = y;
-              tmpPZ[rOff + iv] = Math.sin(ang) * r;
-            }
+        // Обчислюємо 1 прототип пелюстки на шар, а решту L.k-1 розвертаємо навколо Y
+        const protoAng = L.phase + lNorm * 0.24;
+        for (let iu = 0; iu < un; iu++) {
+          const u = lut.uArr[iu], uP = lut.uPow[iu], cU = lut.uCurl[iu], wP = wTable[iu];
+          const rCore = L.rBase + sinT * L.len * uP;
+          const yCore = L.yOff - cosT * L.len * uP;
+          const swirl = isRose ? u * 0.24 * (1 - lNorm * 0.42) : 0;
+          const rOff = iu * vn;
+          for (let iv = 0; iv < vn; iv++) {
+            const v = lut.vArr[iv], cup = lut.vCup[iv];
+            const ang = protoAng + v * L.width * wP + swirl;
+            let r = rCore + L.curl * cU * (0.45 + 0.55 * cup);
+            let y = yCore + L.curl * cU * 0.48 * (1 - 0.35 * cup);
+            if (isRose) { r += 0.022 * (1 - cup) * u; y += 0.018 * v * v * u * u; }
+            else if (isSakura) { r = L.rBase + (r - L.rBase) * (1 - 0.20 * u * u * u * lut.vNotch[iv]); y -= 0.045 * cup * Math.sin(u * Math.PI); }
+            else { r += 0.03 * Math.sin(u * Math.PI) * cup; y -= 0.055 * (1 - cup) * u; }
+            tmpPX[rOff + iv] = Math.cos(ang) * r;
+            tmpPY[rOff + iv] = y;
+            tmpPZ[rOff + iv] = Math.sin(ang) * r;
           }
+        }
 
-          for (let iu = 0; iu < P_UN; iu++) {
-            const ao = Math.min(1, aoBase + (1 - aoBase) * aoPowArr[iu]);
-            const ef = puEdge[iu];
-            const uScale = 1 - puU[iu] * 0.4;
-            const rOff = iu * P_VN;
-            const r0 = (iu > 0 ? iu - 1 : 0) * P_VN;
-            const r1 = (iu < P_UN - 1 ? iu + 1 : P_UN - 1) * P_VN;
+        for (let iu = 0; iu < un; iu++) {
+          const ao = Math.min(1, aoBase + (1 - aoBase) * aoPowArr[iu]);
+          const ef = lut.uEdge[iu];
+          const uScale = 1 - lut.uArr[iu] * 0.4;
+          const rOff = iu * vn;
+          const r0 = (iu > 0 ? iu - 1 : 0) * vn;
+          const r1 = (iu < un - 1 ? iu + 1 : un - 1) * vn;
 
-            for (let iv = 0; iv < P_VN; iv++) {
-              const pi = rOff + iv;
-              const iv0 = iv > 0 ? iv - 1 : 0, iv1 = iv < P_VN - 1 ? iv + 1 : P_VN - 1;
-              const ux = tmpPX[r1 + iv] - tmpPX[r0 + iv], uy = tmpPY[r1 + iv] - tmpPY[r0 + iv], uz = tmpPZ[r1 + iv] - tmpPZ[r0 + iv];
-              const vx = tmpPX[rOff + iv1] - tmpPX[rOff + iv0], vy = tmpPY[rOff + iv1] - tmpPY[rOff + iv0], vz = tmpPZ[rOff + iv1] - tmpPZ[rOff + iv0];
-              let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-              const nl = Math.hypot(nx, ny, nz);
-              if (nl > 1e-6) { const inv = 1 / nl; nx *= inv; ny *= inv; nz *= inv; }
-              else { nx = 0; ny = -1; nz = 0; }
+          for (let iv = 0; iv < vn; iv++) {
+            const pi = rOff + iv;
+            const iv0 = iv > 0 ? iv - 1 : 0, iv1 = iv < vn - 1 ? iv + 1 : vn - 1;
+            const ux = tmpPX[r1 + iv] - tmpPX[r0 + iv], uy = tmpPY[r1 + iv] - tmpPY[r0 + iv], uz = tmpPZ[r1 + iv] - tmpPZ[r0 + iv];
+            const vx = tmpPX[rOff + iv1] - tmpPX[rOff + iv0], vy = tmpPY[rOff + iv1] - tmpPY[rOff + iv0], vz = tmpPZ[rOff + iv1] - tmpPZ[rOff + iv0];
+            let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            const nl = Math.hypot(nx, ny, nz);
+            if (nl > 1e-6) { const inv = 1 / nl; nx *= inv; ny *= inv; nz *= inv; }
+            else { nx = 0; ny = -1; nz = 0; }
+            tmpNX[pi] = nx; tmpNY[pi] = ny; tmpNZ[pi] = nz;
+            tmpAO[pi] = ao; tmpEdge[pi] = ef; tmpVein[pi] = lut.vVein[iv] * uScale; tmpCup[pi] = lut.vCup[iv];
+          }
+        }
 
-              cbPX[out] = tmpPX[pi]; cbPY[out] = tmpPY[pi]; cbPZ[out] = tmpPZ[pi];
-              cbNX[out] = nx; cbNY[out] = ny; cbNZ[out] = nz;
-              cbAO[out] = ao; cbEdge[out] = ef; cbVein[out] = pvVein[iv] * uScale; cbCup[out] = pvCup[iv];
-              out++;
-            }
+        const pCnt = lut.cnt;
+        for (let k = 0; k < L.k; k++) {
+          const dAng = (k * Math.PI * 2) / L.k;
+          const ca = Math.cos(dAng), sa = Math.sin(dAng);
+          for (let pi = 0; pi < pCnt; pi++) {
+            const x = tmpPX[pi], z = tmpPZ[pi];
+            const nx = tmpNX[pi], nz = tmpNZ[pi];
+            cbPX[out] = x * ca - z * sa;
+            cbPY[out] = tmpPY[pi];
+            cbPZ[out] = x * sa + z * ca;
+            cbNX[out] = nx * ca - nz * sa;
+            cbNY[out] = tmpNY[pi];
+            cbNZ[out] = nx * sa + nz * ca;
+            cbAO[out] = tmpAO[pi];
+            cbEdge[out] = tmpEdge[pi];
+            cbVein[out] = tmpVein[pi];
+            cbCup[out] = tmpCup[pi];
+            out++;
           }
         }
       }
@@ -2489,16 +2524,16 @@
           }
         }
       };
-      surf((u,v)=>{const a=v*Math.PI*2,r=0.02+Math.sin(u*Math.PI*0.72)*0.11;return[r*Math.cos(a),0.02-u*0.42,r*Math.sin(a)];},10,12,0.02,0.98,0,1,u=>0.24+u*0.56,u=>Math.max(0,(u-0.75)/0.25)*0.65,0,(u,v)=>[Math.cos(v*Math.PI*2),-0.4,Math.sin(v*Math.PI*2)]);
+      surf((u,v)=>{const a=v*Math.PI*2,r=0.02+Math.sin(u*Math.PI*0.72)*0.11;return[r*Math.cos(a),0.02-u*0.42,r*Math.sin(a)];},8,10,0.02,0.98,0,1,u=>0.24+u*0.56,u=>Math.max(0,(u-0.75)/0.25)*0.65,0,(u,v)=>[Math.cos(v*Math.PI*2),-0.4,Math.sin(v*Math.PI*2)]);
       const GA=2.399963229728653;
       for(let k=0;k<16;k++){
         const m=k/15,bA=k*GA,rB=0.04+m*0.16,fl=0.18+Math.pow(m,0.88)*0.82,len=0.56+m*0.30,yB=0.05+m*0.11,sp=0.72+(1-m)*0.28;
-        surf((u,v)=>{const wP=Math.pow(Math.max(0,Math.sin(Math.pow(Math.max(u,0.0001),0.72)*Math.PI)),0.56),th=bA+v*sp*wP,uP=Math.pow(u,0.84),tc=(0.10+0.19*m)*Math.pow(u,2.7)*(1-0.42*v*v),rf=0.022*Math.sin(v*Math.PI*1.5)*u*u,r=rB+Math.sin(fl)*len*uP+tc+rf,dr=(0.04+0.17*m)*Math.pow(u,2.9)*(1-0.38*v*v),y=yB-Math.cos(fl)*len*Math.pow(u,0.82)+dr;return[r*Math.cos(th),y,r*Math.sin(th)];},16,18,0.04,0.99,-0.95,0.95,u=>Math.min(1,0.16+0.36*m+0.54*Math.pow(u,0.95)),(u,v)=>Math.max(0,(u-0.78)/0.22)*(0.62+0.38*(1-v*v)),0,(u,v)=>[Math.cos(bA+v*0.4),-0.35,Math.sin(bA+v*0.4)]);
+        surf((u,v)=>{const wP=Math.pow(Math.max(0,Math.sin(Math.pow(Math.max(u,0.0001),0.72)*Math.PI)),0.56),th=bA+v*sp*wP,uP=Math.pow(u,0.84),tc=(0.10+0.19*m)*Math.pow(u,2.7)*(1-0.42*v*v),rf=0.022*Math.sin(v*Math.PI*1.5)*u*u,r=rB+Math.sin(fl)*len*uP+tc+rf,dr=(0.04+0.17*m)*Math.pow(u,2.9)*(1-0.38*v*v),y=yB-Math.cos(fl)*len*Math.pow(u,0.82)+dr;return[r*Math.cos(th),y,r*Math.sin(th)];},12,11,0.04,0.99,-0.95,0.95,u=>Math.min(1,0.16+0.36*m+0.54*Math.pow(u,0.95)),(u,v)=>Math.max(0,(u-0.78)/0.22)*(0.62+0.38*(1-v*v)),0,(u,v)=>[Math.cos(bA+v*0.4),-0.35,Math.sin(bA+v*0.4)]);
       }
-      surf((u,v)=>{const a=v*Math.PI*2,r=0.055+Math.pow(1-u,0.65)*0.165;return[r*Math.cos(a),0.15+u*0.21,r*Math.sin(a)];},8,14,0,1,0,1,u=>0.65+(1-u)*0.25,()=>0,1,(u,v)=>[Math.cos(v*Math.PI*2),0.35,Math.sin(v*Math.PI*2)]);
-      for(let s=0;s<5;s++){const sA=s*Math.PI*2/5+0.3,dx=Math.cos(sA),dz=Math.sin(sA);surf((u,v)=>{const w=0.11*(1-u)*(0.35+0.65*Math.sin(Math.min(1,u*1.4)*Math.PI)),r=0.17+u*0.40,y=0.21-0.13*u+0.14*u*u*u;return[dx*r-dz*v*w,y,dz*r+dx*v*w];},10,5,0,0.98,-1,1,u=>0.68+u*0.26,u=>Math.max(0,(u-0.7)/0.3)*0.3,1,()=>[dx,-0.5,dz]);}
-      surf((u,v)=>{const [cx,cy,cz]=stemCenter(u),a=v*Math.PI*2,r=0.046-u*0.008;return[cx+r*Math.cos(a),cy,cz+r*Math.sin(a)];},22,10,0,1,0,1,u=>0.58+u*0.26,()=>0,1,(u,v)=>[Math.cos(v*Math.PI*2),0,Math.sin(v*Math.PI*2)]);
-      const leaf=(tA,ang,len,mw,dr)=>{const [ox,oy,oz]=stemCenter(tA),dx=Math.cos(ang),dz=Math.sin(ang);surf((u,v)=>{const w=mw*Math.sin(Math.pow(Math.max(u,0.0001),0.72)*Math.PI)*(1+0.06*Math.sin(u*Math.PI*6)),sd=v*w,fw=u*len,yA=-0.14*Math.sin(u*Math.PI*0.85)+dr*u*u+0.04*Math.abs(v)*Math.sin(u*Math.PI);return[ox+dx*fw-dz*sd,oy+yA,oz+dz*fw+dx*sd];},16,12,0.03,0.99,-0.96,0.96,u=>0.62+u*0.34,u=>Math.max(0,(u-0.75)/0.25)*0.35,1,()=>[0,-1,0]);};
+      surf((u,v)=>{const a=v*Math.PI*2,r=0.055+Math.pow(1-u,0.65)*0.165;return[r*Math.cos(a),0.15+u*0.21,r*Math.sin(a)];},7,11,0,1,0,1,u=>0.65+(1-u)*0.25,()=>0,1,(u,v)=>[Math.cos(v*Math.PI*2),0.35,Math.sin(v*Math.PI*2)]);
+      for(let s=0;s<5;s++){const sA=s*Math.PI*2/5+0.3,dx=Math.cos(sA),dz=Math.sin(sA);surf((u,v)=>{const w=0.11*(1-u)*(0.35+0.65*Math.sin(Math.min(1,u*1.4)*Math.PI)),r=0.17+u*0.40,y=0.21-0.13*u+0.14*u*u*u;return[dx*r-dz*v*w,y,dz*r+dx*v*w];},7,4,0,0.98,-1,1,u=>0.68+u*0.26,u=>Math.max(0,(u-0.7)/0.3)*0.3,1,()=>[dx,-0.5,dz]);}
+      surf((u,v)=>{const [cx,cy,cz]=stemCenter(u),a=v*Math.PI*2,r=0.046-u*0.008;return[cx+r*Math.cos(a),cy,cz+r*Math.sin(a)];},17,7,0,1,0,1,u=>0.58+u*0.26,()=>0,1,(u,v)=>[Math.cos(v*Math.PI*2),0,Math.sin(v*Math.PI*2)]);
+      const leaf=(tA,ang,len,mw,dr)=>{const [ox,oy,oz]=stemCenter(tA),dx=Math.cos(ang),dz=Math.sin(ang);surf((u,v)=>{const w=mw*Math.sin(Math.pow(Math.max(u,0.0001),0.72)*Math.PI)*(1+0.06*Math.sin(u*Math.PI*6)),sd=v*w,fw=u*len,yA=-0.14*Math.sin(u*Math.PI*0.85)+dr*u*u+0.04*Math.abs(v)*Math.sin(u*Math.PI);return[ox+dx*fw-dz*sd,oy+yA,oz+dz*fw+dx*sd];},11,8,0.03,0.99,-0.96,0.96,u=>0.62+u*0.34,u=>Math.max(0,(u-0.75)/0.25)*0.35,1,()=>[0,-1,0]);};
       leaf(0.36,-2.65,0.58,0.22,0.24); leaf(0.62,0.42,0.52,0.20,0.22);
       return { count:px.length, px:Float32Array.from(px), py:Float32Array.from(py), pz:Float32Array.from(pz), nx:Float32Array.from(nx), ny:Float32Array.from(ny), nz:Float32Array.from(nz), ao:Float32Array.from(ao), rim:Float32Array.from(rim), mat:Uint8Array.from(mat) };
     })();
@@ -2620,20 +2655,38 @@
       for (const s of backS) { ctx.fillStyle = `rgba(255,216,102,${Math.min(1, s.a * 0.65).toFixed(2)})`; ctx.fillText(s.ch, s.sx, s.sy); }
 
       const owz = -S_DIST, oly = owz * sinP, oz1 = owz * cosP, olx = -oz1 * sinY, olz = oz1 * cosY;
+      const oo2 = olx * olx + oly * oly + olz * olz;
+      let sMinX = Infinity, sMaxX = -Infinity, sMinY = Infinity, sMaxY = -Infinity;
+      for (let sx = -1; sx <= 1; sx += 2) {
+        for (let sy = -1; sy <= 1; sy += 2) {
+          for (let sz = -1; sz <= 1; sz += 2) {
+            const lx = sx * 1.02, ly = sy * 1.02, lz = sz * 0.40;
+            const x1 = lx * cosY + lz * sinY, z1 = -lx * sinY + lz * cosY;
+            const wy = ly * cosP - z1 * sinP, wz = ly * sinP + z1 * cosP + S_DIST;
+            const px = (x1 * gFocal) / wz, py = (wy * gFocal) / (wz * cellAspect);
+            if (px < sMinX) sMinX = px; if (px > sMaxX) sMaxX = px;
+            if (py < sMinY) sMinY = py; if (py > sMaxY) sMaxY = py;
+          }
+        }
+      }
       clearDirtyCharAndBg();
       const halfC = bCols * 0.5, halfR = bRows * 0.5, maxChar = CHARS_GLOW.length - 1;
+      const boxMinGX = Math.max(0, Math.floor(halfC + sMinX) - 1);
+      const boxMaxGX = Math.min(bCols - 1, Math.ceil(halfC + sMaxX) + 1);
+      const boxMinGY = Math.max(0, Math.floor(halfR + sMinY) - 1);
+      const boxMaxGY = Math.min(bRows - 1, Math.ceil(halfR + sMaxY) + 1);
       let minGX = bCols, maxGX = -1, minGY = bRows, maxGY = -1;
 
-      for (let gy = 0; gy < bRows; gy++) {
+      for (let gy = boxMinGY; gy <= boxMaxGY; gy++) {
         const dwy = ((gy + 0.5 - halfR) * cellAspect) / gFocal;
         const dy1 = dwy * cosP + sinP, dz1 = -dwy * sinP + cosP, rowOff = gy * bCols;
-        for (let gx = 0; gx < bCols; gx++) {
+        for (let gx = boxMinGX; gx <= boxMaxGX; gx++) {
           const dwx = (gx + 0.5 - halfC) / gFocal;
           const dlx = dwx * cosY - dz1 * sinY, dly = dy1, dlz = dwx * sinY + dz1 * cosY;
           const invLen = 1 / Math.hypot(dlx, dly, dlz);
           const rdx = dlx * invLen, rdy = dly * invLen, rdz = dlz * invLen;
           const proj = -(olx * rdx + oly * rdy + olz * rdz);
-          if ((olx * olx + oly * oly + olz * olz) - proj * proj > 1.04) continue;
+          if (oo2 - proj * proj > 1.04) continue;
 
           let bestT = Infinity, hitTri = null, bestU = 0, bestV = 0;
           for (let ti = 0; ti < 20; ti++) {
